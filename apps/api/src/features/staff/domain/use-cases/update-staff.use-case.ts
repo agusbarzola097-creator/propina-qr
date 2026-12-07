@@ -1,5 +1,6 @@
 import type { RestaurantLookup } from '../repositories/restaurant-lookup.repository.js';
-import { StaffNotFoundError, StaffRestaurantNotFoundError } from '../staff-errors.js';
+import { StaffNotFoundError } from '../staff-not-found.error.js';
+import { StaffRestaurantNotFoundError } from '../staff-restaurant-not-found.error.js';
 import type { Staff } from '../staff.entity.js';
 import type { StaffChanges, StaffRepository } from '../repositories/staff.repository.js';
 

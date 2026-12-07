@@ -20,7 +20,7 @@ export interface StaffChanges {
 }
 
 export interface StaffRepository {
-  listByName(filter: StaffFilter): Promise<Staff[]>;
+  list(filter: StaffFilter): Promise<Staff[]>;
   findById(id: string): Promise<Staff | null>;
   findActiveByPublicCode(publicCode: string): Promise<Staff | null>;
   /** Resolves null, without inserting, when the public code is already taken. */

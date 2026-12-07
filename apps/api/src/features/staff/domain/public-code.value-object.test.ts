@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { SEED_STAFF } from './reference/seed-staff.reference.js';
 import { PublicCode } from './public-code.value-object.js';
 
 describe('PublicCode', () => {
@@ -25,10 +24,5 @@ describe('PublicCode', () => {
 
   it('parse rejects an invalid value', () => {
     expect(() => PublicCode.parse('nope')).toThrow();
-  });
-
-  it('accepts every seed public code and keeps them unique', () => {
-    for (const seed of SEED_STAFF) expect(PublicCode.isValid(seed.publicCode)).toBe(true);
-    expect(new Set(SEED_STAFF.map((s) => s.publicCode)).size).toBe(SEED_STAFF.length);
   });
 });

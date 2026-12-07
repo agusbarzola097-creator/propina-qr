@@ -1,5 +1,6 @@
 import { and, count, desc, eq, type SQL } from 'drizzle-orm';
 import type { Database } from '../../../../core/database/database.js';
+import { readSnapshot } from '../../../../core/database/read-snapshot.js';
 import { restaurantsTable } from '../../../restaurants/data/restaurant.model.js';
 import { staffTable } from '../../../staff/data/staff.model.js';
 import { tipsTable } from '../../../tips/data/models/tip.model.js';
@@ -8,7 +9,7 @@ import type {
   TipListPage,
   TipListQuery,
 } from '../../domain/repositories/tip-listing.repository.js';
-import { fromDayCondition, toDayCondition } from '../buenos-aires-days.sql.js';
+import { fromDayCondition, toDayCondition } from '../buenos-aires-days.mapper.js';
 import { toTipListItem } from '../tip-list-item.mapper.js';
 
 const selection = {
@@ -45,8 +46,8 @@ export class PgTipListingRepository implements TipListingRepository {
   // Served by tips_created_at_id_idx, tips_staff_id_created_at_idx and tips_restaurant_id_created_at_idx.
   async list(query: TipListQuery): Promise<TipListPage> {
     const where = buildFilters(query);
-    const [rows, totals] = await Promise.all([
-      this.db
+    return readSnapshot(this.db, async (db) => {
+      const rows = await db
         .select(selection)
         .from(tipsTable)
         .innerJoin(staffTable, eq(staffTable.id, tipsTable.staffId))
@@ -54,9 +55,9 @@ export class PgTipListingRepository implements TipListingRepository {
         .where(where)
         .orderBy(desc(tipsTable.createdAt), desc(tipsTable.id))
         .limit(query.pageSize)
-        .offset((query.page - 1) * query.pageSize),
-      this.db.select({ total: count() }).from(tipsTable).where(where),
-    ]);
-    return { items: rows.map(toTipListItem), total: totals[0]?.total ?? 0 };
+        .offset((query.page - 1) * query.pageSize);
+      const totals = await db.select({ total: count() }).from(tipsTable).where(where);
+      return { items: rows.map(toTipListItem), total: totals[0]?.total ?? 0 };
+    });
   }
 }

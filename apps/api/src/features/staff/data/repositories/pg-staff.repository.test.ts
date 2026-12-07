@@ -43,17 +43,17 @@ describe('PgStaffRepository', () => {
   it('returns null, without inserting, when the public code is taken', async () => {
     await insert('Ana', '7KQ2M9XH4P');
     expect(await insert('Bruno', '7KQ2M9XH4P')).toBeNull();
-    expect(await staff.listByName({})).toHaveLength(1);
+    expect(await staff.list({})).toHaveLength(1);
   });
 
-  it('lists by name and filters by restaurant and active', async () => {
+  it('lists and filters by restaurant and active', async () => {
     await insert('Zoe', 'AAAAAAAAAA');
     const ana = await insert('Ana', 'BBBBBBBBBB');
     await insert('Bruno', 'CCCCCCCCCC', otherRestaurantId);
     await staff.update(ana?.id ?? '', { active: false });
 
-    const names = async (filter: Parameters<typeof staff.listByName>[0]) =>
-      (await staff.listByName(filter)).map((s) => s.displayName);
+    const names = async (filter: Parameters<typeof staff.list>[0]) =>
+      (await staff.list(filter)).map((s) => s.displayName).sort();
     expect(await names({})).toEqual(['Ana', 'Bruno', 'Zoe']);
     expect(await names({ restaurantId })).toEqual(['Ana', 'Zoe']);
     expect(await names({ active: true })).toEqual(['Bruno', 'Zoe']);

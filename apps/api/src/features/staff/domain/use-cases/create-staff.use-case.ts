@@ -1,6 +1,6 @@
 import { PublicCode } from '../public-code.value-object.js';
 import type { RestaurantLookup } from '../repositories/restaurant-lookup.repository.js';
-import { StaffRestaurantNotFoundError } from '../staff-errors.js';
+import { StaffRestaurantNotFoundError } from '../staff-restaurant-not-found.error.js';
 import type { Staff } from '../staff.entity.js';
 import type { StaffRepository } from '../repositories/staff.repository.js';
 

@@ -12,11 +12,10 @@ export class FakeStaffRepository implements StaffRepository {
 
   constructor(private readonly restaurantNames: ReadonlyMap<string, string> = new Map()) {}
 
-  async listByName(filter: StaffFilter): Promise<Staff[]> {
+  async list(filter: StaffFilter): Promise<Staff[]> {
     return [...this.items.values()]
       .filter((s) => filter.restaurantId === undefined || s.restaurant.id === filter.restaurantId)
-      .filter((s) => filter.active === undefined || s.active === filter.active)
-      .sort((a, b) => a.displayName.localeCompare(b.displayName));
+      .filter((s) => filter.active === undefined || s.active === filter.active);
   }
 
   async findById(id: string): Promise<Staff | null> {

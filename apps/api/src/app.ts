@@ -15,14 +15,20 @@ import { createStaff } from './features/staff/create-staff.js';
 export interface AppDependencies {
   readonly config: Pick<AppConfig, 'logLevel' | 'internalApiToken'>;
   readonly db: Database;
+  /** Where log lines go; defaults to stdout. Tests read what the app logs through it. */
+  readonly logStream?: { write(line: string): void };
 }
 
 const REQUEST_ID_HEADER = 'x-request-id';
+// Fastify's default of 100 answers 414 before a route's own schema runs; the by-code route
+// accepts up to 1024 so that a malformed code is a 404 like any unknown one.
+const MAX_PARAM_LENGTH = 1024;
 
-export function buildApp({ config, db }: AppDependencies): FastifyInstance {
+export function buildApp({ config, db, logStream }: AppDependencies): FastifyInstance {
   const app = Fastify({
-    logger: buildLoggerOptions(config),
+    logger: { ...buildLoggerOptions(config), ...(logStream ? { stream: logStream } : {}) },
     requestIdHeader: REQUEST_ID_HEADER,
+    routerOptions: { maxParamLength: MAX_PARAM_LENGTH },
   });
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);

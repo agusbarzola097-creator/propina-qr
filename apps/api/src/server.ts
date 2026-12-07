@@ -4,7 +4,10 @@ import { connectDatabase } from './core/database/database.js';
 import { seedDatabase } from './seed-database.js';
 
 const config = loadConfig();
-const database = connectDatabase(config.databaseUrl);
+// The callback only runs once connections exist, by which time `app` is built.
+const database = connectDatabase(config.databaseUrl, (error) =>
+  app.log.error({ err: error }, 'idle database client error'),
+);
 const app = buildApp({ config, db: database.db });
 
 // As PID 1 in a container Node ignores SIGTERM unless handled; closing drains in-flight requests.

@@ -22,7 +22,10 @@ describe('PgRestaurantRepository', () => {
 
     expect(sur.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(await restaurants.findById(sur.id)).toEqual(sur);
-    expect((await restaurants.listByName()).map((r) => r.name)).toEqual(['Bar Central', 'Bar Sur']);
+    expect((await restaurants.list()).map((r) => r.name).sort()).toEqual([
+      'Bar Central',
+      'Bar Sur',
+    ]);
 
     const updated = await restaurants.update(sur.id, { address: 'Calle 9' });
     expect(updated).toMatchObject({ id: sur.id, name: 'Bar Sur', address: 'Calle 9' });

@@ -25,7 +25,7 @@ const selection = {
 export class PgStaffRepository implements StaffRepository {
   constructor(private readonly db: Database) {}
 
-  async listByName(filter: StaffFilter): Promise<Staff[]> {
+  async list(filter: StaffFilter): Promise<Staff[]> {
     const conditions: SQL[] = [];
     if (filter.restaurantId !== undefined) {
       conditions.push(eq(staffTable.restaurantId, filter.restaurantId));
@@ -33,7 +33,7 @@ export class PgStaffRepository implements StaffRepository {
     if (filter.active !== undefined) conditions.push(eq(staffTable.active, filter.active));
     const rows = await this.selectStaff()
       .where(and(...conditions))
-      .orderBy(asc(staffTable.displayName), asc(staffTable.id));
+      .orderBy(asc(staffTable.id));
     return rows.map(toStaff);
   }
 

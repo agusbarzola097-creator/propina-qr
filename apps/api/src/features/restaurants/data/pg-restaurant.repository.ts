@@ -12,11 +12,8 @@ import { restaurantsTable } from './restaurant.model.js';
 export class PgRestaurantRepository implements RestaurantRepository {
   constructor(private readonly db: Database) {}
 
-  async listByName(): Promise<Restaurant[]> {
-    const rows = await this.db
-      .select()
-      .from(restaurantsTable)
-      .orderBy(asc(restaurantsTable.name), asc(restaurantsTable.id));
+  async list(): Promise<Restaurant[]> {
+    const rows = await this.db.select().from(restaurantsTable).orderBy(asc(restaurantsTable.id));
     return rows.map(toRestaurant);
   }
 

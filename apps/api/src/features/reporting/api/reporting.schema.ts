@@ -4,7 +4,16 @@ import { TIP_STATUSES } from '../domain/entities/tip-list-item.entity.js';
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
 
-const dayQuery = z.iso.date();
+const MIN_YEAR = 1900;
+const YEAR_LENGTH = 4;
+
+// Postgres rejects year 0000 with a 500; the lower bound turns it into a 400.
+const dayQuery = z.iso
+  .date()
+  .refine(
+    (day) => Number(day.slice(0, YEAR_LENGTH)) >= MIN_YEAR,
+    `Year must be ${MIN_YEAR} or later`,
+  );
 
 export const tipsQuerySchema = z.object({
   restaurantId: z.uuid().optional(),

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { authHeaders, createTestApp, type TestApp } from '../../../app.test-support.js';
 import { SEED_RESTAURANTS } from '../../restaurants/domain/seed-restaurants.reference.js';
-import { SEED_STAFF } from '../domain/reference/seed-staff.reference.js';
+import { SEED_STAFF } from '../data/seed-staff.seed.js';
 
 const [central, sur] = SEED_RESTAURANTS;
 const ana = SEED_STAFF[0];
@@ -122,7 +122,7 @@ describe('staff routes', () => {
 
     it('answers 404 STAFF_NOT_FOUND for unknown, malformed and inactive codes', async () => {
       await call('PATCH', `/v1/admin/staff/${ana?.id}`, { active: false });
-      for (const code of ['ZZZZZZZZZZ', 'nope', '7KQ2M9XH4P']) {
+      for (const code of ['ZZZZZZZZZZ', 'nope', '7KQ2M9XH4P', 'x'.repeat(1024), '']) {
         const response = await call('GET', `/v1/staff/by-code/${code}`);
         expect(response.statusCode).toBe(404);
         expect(response.json().error.code).toBe('STAFF_NOT_FOUND');

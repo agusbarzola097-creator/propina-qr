@@ -9,8 +9,8 @@ import type {
 export class FakeRestaurantRepository implements RestaurantRepository {
   readonly items = new Map<string, Restaurant>();
 
-  async listByName(): Promise<Restaurant[]> {
-    return [...this.items.values()].sort((a, b) => a.name.localeCompare(b.name));
+  async list(): Promise<Restaurant[]> {
+    return [...this.items.values()];
   }
 
   async findById(id: string): Promise<Restaurant | null> {

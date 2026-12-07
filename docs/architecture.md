@@ -197,7 +197,7 @@ docs/
 - Puertos en el host: tip-web 3000, backoffice-web 3001, bff 8080, api 8081, mock-pay 8082, Postgres 5432. Dentro de la red de compose cada servicio escucha en su `PORT`.
 - Que mock-pay tenga su propia base en el mismo contenedor es solo local; en Railway es otro servicio (ADR 0004).
 - Las migraciones corren al arrancar cada servicio con base (ver abajo), así que levantar el stack ya deja el esquema al día. El seed del admin, dos locales y cuatro personas corre al arrancar la api si no hay ningún admin.
-- Los tests de repositorios y del webhook usan el Postgres de compose, con una base de test.
+- Los tests de repositorios y de rutas de la api corren sobre PGlite (Postgres en WASM, sin Docker) con las mismas migraciones; ver `docs/adr/0006-tests-con-pglite.md`.
 
 ## Railway
 

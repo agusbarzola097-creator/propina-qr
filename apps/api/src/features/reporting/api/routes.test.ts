@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { authHeaders, createTestApp, type TestApp } from '../../../app.test-support.js';
 import { SEED_RESTAURANTS } from '../../restaurants/domain/seed-restaurants.reference.js';
-import { SEED_STAFF } from '../../staff/domain/reference/seed-staff.reference.js';
+import { SEED_STAFF } from '../../staff/data/seed-staff.seed.js';
 import { insertTip } from '../testing/tip-fixtures.test-support.js';
 
 const [central, sur] = SEED_RESTAURANTS;
@@ -152,6 +152,9 @@ describe('reporting routes', () => {
       ['/v1/admin/summary?from=2026-12-01', 400, 'VALIDATION_ERROR'],
       ['/v1/admin/summary?to=2026-12-01', 400, 'VALIDATION_ERROR'],
       ['/v1/admin/summary?from=2026-12-31&to=2026-12-01', 422, 'INVALID_DATE_RANGE'],
+      ['/v1/admin/summary?from=0000-01-01&to=2026-12-01', 400, 'VALIDATION_ERROR'],
+      ['/v1/admin/tips?from=0000-01-01', 400, 'VALIDATION_ERROR'],
+      ['/v1/admin/tips?to=1899-12-31', 400, 'VALIDATION_ERROR'],
     ])('%s answers %i %s', async (url, status, code) => {
       const response = await get(url);
       expect(response.statusCode).toBe(status);

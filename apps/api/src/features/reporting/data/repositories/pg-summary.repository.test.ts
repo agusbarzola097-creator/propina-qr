@@ -7,8 +7,8 @@ import {
 import { seedDatabase } from '../../../../seed-database.js';
 import { SEED_RESTAURANTS } from '../../../restaurants/domain/seed-restaurants.reference.js';
 import { staffTable } from '../../../staff/data/staff.model.js';
-import { SEED_STAFF } from '../../../staff/domain/reference/seed-staff.reference.js';
-import { buildSummary } from '../../domain/entities/build-summary.js';
+import { SEED_STAFF } from '../../../staff/data/seed-staff.seed.js';
+import { GetSummaryUseCase } from '../../domain/use-cases/get-summary.use-case.js';
 import { insertTip } from '../../testing/tip-fixtures.test-support.js';
 import { PgSummaryRepository } from './pg-summary.repository.js';
 
@@ -41,7 +41,7 @@ describe('PgSummaryRepository', () => {
     insertTip(database.db, { staffId: staff.id, restaurantId: restaurant.id, createdAt, ...extra });
 
   const summary = async (range = december) =>
-    buildSummary(range, await summaries.aggregateApproved(range));
+    (await new GetSummaryUseCase(summaries).execute(range)).summary;
 
   it('is all zeros, with every restaurant and every active person, when there are no tips', async () => {
     const result = await summary();

@@ -11,7 +11,7 @@ export interface RestaurantChanges {
 }
 
 export interface RestaurantRepository {
-  listByName(): Promise<Restaurant[]>;
+  list(): Promise<Restaurant[]>;
   findById(id: string): Promise<Restaurant | null>;
   create(restaurant: NewRestaurant): Promise<Restaurant>;
   update(id: string, changes: RestaurantChanges): Promise<Restaurant | null>;

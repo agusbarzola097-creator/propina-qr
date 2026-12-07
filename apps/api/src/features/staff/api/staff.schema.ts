@@ -1,11 +1,8 @@
 import { z } from 'zod';
-import {
-  TIP_AMOUNT_LIMITS,
-  TIP_CURRENCY,
-} from '../domain/reference/tip-amount-limits.reference.js';
 
 const DISPLAY_NAME_MAX = 80;
 const AVATAR_URL_MAX = 500;
+const PUBLIC_CODE_PARAM_MAX = 1024;
 const PUBLIC_CODE_PATTERN = /^[0-9A-HJKMNP-TV-Z]{10}$/;
 
 const avatarUrlSchema = z
@@ -51,17 +48,20 @@ export const updateStaffBodySchema = z
   });
 
 // Not constrained to the code format: a malformed code answers 404 like an unknown one.
-export const staffByCodeParamsSchema = z.object({ publicCode: z.string().min(1).max(64) });
+// The cap only bounds what reaches the use-case; the router already rejects an empty segment.
+export const staffByCodeParamsSchema = z.object({
+  publicCode: z.string().max(PUBLIC_CODE_PARAM_MAX),
+});
 
 export const staffByCodeSchema = z.object({
   publicCode: z.string(),
   displayName: z.string(),
   avatarUrl: z.string().nullable(),
   restaurant: z.object({ name: z.string() }),
-  currency: z.literal(TIP_CURRENCY),
+  currency: z.string(),
   amount: z.object({
-    minCents: z.literal(TIP_AMOUNT_LIMITS.minCents),
-    maxCents: z.literal(TIP_AMOUNT_LIMITS.maxCents),
+    minCents: z.number().int(),
+    maxCents: z.number().int(),
     suggestedCents: z.array(z.number().int()),
   }),
 });

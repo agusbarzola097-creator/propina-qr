@@ -16,8 +16,21 @@ export interface DatabaseConnection {
   close(): Promise<void>;
 }
 
-export function connectDatabase(databaseUrl: string): DatabaseConnection {
-  const pool = new Pool({ connectionString: databaseUrl });
+const CONNECTION_TIMEOUT_MS = 3_000;
+const STATEMENT_TIMEOUT_MS = 10_000;
+
+export function connectDatabase(
+  databaseUrl: string,
+  onPoolError: (error: Error) => void,
+): DatabaseConnection {
+  const pool = new Pool({
+    connectionString: databaseUrl,
+    connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+    statement_timeout: STATEMENT_TIMEOUT_MS,
+  });
+  // An idle client that dies (a Postgres restart) emits 'error' on the pool; without a
+  // listener it is an uncaught exception and ends the process.
+  pool.on('error', onPoolError);
   const db = drizzle(pool);
   return {
     db,

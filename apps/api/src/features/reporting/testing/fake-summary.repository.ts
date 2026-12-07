@@ -1,5 +1,7 @@
-import type { SummaryAggregates } from '../domain/entities/build-summary.js';
-import type { SummaryRepository } from '../domain/repositories/summary.repository.js';
+import type {
+  SummaryAggregates,
+  SummaryRepository,
+} from '../domain/repositories/summary.repository.js';
 
 export class FakeSummaryRepository implements SummaryRepository {
   readonly requestedRanges: { from: string; to: string }[] = [];

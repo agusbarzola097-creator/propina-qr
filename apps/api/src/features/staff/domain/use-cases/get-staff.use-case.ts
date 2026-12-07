@@ -1,4 +1,4 @@
-import { StaffNotFoundError } from '../staff-errors.js';
+import { StaffNotFoundError } from '../staff-not-found.error.js';
 import type { Staff } from '../staff.entity.js';
 import type { StaffRepository } from '../repositories/staff.repository.js';
 

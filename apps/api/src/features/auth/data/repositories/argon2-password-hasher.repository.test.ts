@@ -1,5 +1,6 @@
-import { hash } from '@node-rs/argon2';
+import { hash, verify } from '@node-rs/argon2';
 import { describe, expect, it } from 'vitest';
+import { DECOY_PASSWORD_HASH } from '../../domain/decoy-password-hash.reference.js';
 import { Argon2PasswordHasher } from './argon2-password-hasher.repository.js';
 
 describe('Argon2PasswordHasher', () => {
@@ -14,5 +15,11 @@ describe('Argon2PasswordHasher', () => {
 
   it('reads a malformed stored hash as a mismatch', async () => {
     expect(await hasher.verify('not-a-hash', 'anything')).toBe(false);
+  });
+
+  // The decoy keeps an unknown email as slow as a wrong password; a malformed one would
+  // throw (or return early) and give the timing away.
+  it('verifies the decoy hash as a mismatch without throwing', async () => {
+    await expect(verify(DECOY_PASSWORD_HASH, 'x')).resolves.toBe(false);
   });
 });

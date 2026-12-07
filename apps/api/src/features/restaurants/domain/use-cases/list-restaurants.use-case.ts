@@ -1,3 +1,4 @@
+import { byNameThenId } from '../../../../shared/text/by-name-then-id.js';
 import type { Restaurant } from '../restaurant.entity.js';
 import type { RestaurantRepository } from '../restaurant.repository.js';
 
@@ -9,6 +10,14 @@ export class ListRestaurantsUseCase {
   constructor(private readonly restaurants: RestaurantRepository) {}
 
   async execute(): Promise<ListRestaurantsOutput> {
-    return { items: await this.restaurants.listByName() };
+    const items = await this.restaurants.list();
+    return {
+      items: [...items].sort(
+        byNameThenId(
+          (r) => r.name,
+          (r) => r.id,
+        ),
+      ),
+    };
   }
 }
