@@ -1,10 +1,16 @@
 import { z } from 'zod';
 
+const MIN_SECRET_LENGTH = 16;
+
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
   HOST: z.string().min(1).default('::'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  DATABASE_URL: z.string().min(1),
+  INTERNAL_API_TOKEN: z.string().min(MIN_SECRET_LENGTH),
+  SEED_ADMIN_EMAIL: z.string().min(3).default('admin@example.com'),
+  SEED_ADMIN_PASSWORD: z.string().min(1),
 });
 
 export interface AppConfig {
@@ -12,6 +18,10 @@ export interface AppConfig {
   readonly host: string;
   readonly nodeEnv: 'development' | 'test' | 'production';
   readonly logLevel: string;
+  readonly databaseUrl: string;
+  readonly internalApiToken: string;
+  readonly seedAdminEmail: string;
+  readonly seedAdminPassword: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -19,6 +29,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (!parsed.success) {
     throw new Error(`Invalid configuration: ${z.prettifyError(parsed.error)}`);
   }
-  const { PORT, HOST, NODE_ENV, LOG_LEVEL } = parsed.data;
-  return { port: PORT, host: HOST, nodeEnv: NODE_ENV, logLevel: LOG_LEVEL };
+  const data = parsed.data;
+  return {
+    port: data.PORT,
+    host: data.HOST,
+    nodeEnv: data.NODE_ENV,
+    logLevel: data.LOG_LEVEL,
+    databaseUrl: data.DATABASE_URL,
+    internalApiToken: data.INTERNAL_API_TOKEN,
+    seedAdminEmail: data.SEED_ADMIN_EMAIL,
+    seedAdminPassword: data.SEED_ADMIN_PASSWORD,
+  };
 }
