@@ -4,8 +4,8 @@ import type { ConfirmPaymentUseCase } from '../payments/domain/use-cases/confirm
 import type { GetPaymentUseCase } from '../payments/domain/use-cases/get-payment.use-case.js';
 import { checkoutRoutes } from './api/routes.js';
 import { PaymentsFeatureCheckoutRepository } from './data/payments-feature-checkout.repository.js';
-import { ConfirmCheckoutUseCase } from './domain/confirm-checkout.use-case.js';
-import { ViewCheckoutUseCase } from './domain/view-checkout.use-case.js';
+import { ConfirmCheckoutUseCase } from './domain/use-cases/confirm-checkout.use-case.js';
+import { ViewCheckoutUseCase } from './domain/use-cases/view-checkout.use-case.js';
 
 export interface CheckoutDeps {
   readonly clock: Clock;

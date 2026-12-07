@@ -12,7 +12,7 @@ export const panelRoutes: FastifyPluginAsync<PanelRoutesOptions> = async (app, o
 
   app.setErrorHandler((error, request, reply) => {
     const { status } = mapError(error);
-    if (status >= 500) request.log.error(error);
+    if (status >= 500) request.log.error({ err: error }, 'request failed');
     return reply
       .status(status)
       .type('text/plain; charset=utf-8')

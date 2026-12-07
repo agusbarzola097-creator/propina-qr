@@ -28,7 +28,7 @@ describe('DispatchWebhooksUseCase', () => {
   it('sends the stored bytes signed with the secret and settles a 2xx', async () => {
     const { repository, sender, useCase } = setup([delivery('a')], [{ statusCode: 204 }]);
 
-    await expect(useCase.execute()).resolves.toEqual({ attempted: 1 });
+    await expect(useCase.execute()).resolves.toEqual({ attempted: 1, leaseLost: 0 });
 
     const [request] = sender.sent;
     expect(request?.url).toBe('https://receiver.test/a');
@@ -74,5 +74,14 @@ describe('DispatchWebhooksUseCase', () => {
       attempts: 4,
       nextAttemptAt: null,
     });
+  });
+
+  it('counts and drops an outcome whose lease was lost', async () => {
+    const { repository, useCase } = setup([delivery('a'), delivery('b')], []);
+    repository.leaseLost.add('a');
+
+    await expect(useCase.execute()).resolves.toEqual({ attempted: 2, leaseLost: 1 });
+    expect(repository.records.has('a')).toBe(false);
+    expect(repository.records.has('b')).toBe(true);
   });
 });

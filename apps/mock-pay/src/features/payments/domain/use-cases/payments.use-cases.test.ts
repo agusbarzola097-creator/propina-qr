@@ -70,7 +70,26 @@ describe('CreatePaymentUseCase', () => {
   });
 });
 
+describe('CreatePaymentUseCase url validation', () => {
+  it('refuses a url that does not parse, before storing anything', async () => {
+    const { create, repository } = setup();
+    await expect(create.execute({ ...input, returnUrl: 'http://a:b' })).rejects.toThrow(
+      expect.objectContaining({ code: 'invalid_request', param: 'return_url' }),
+    );
+    expect(repository.payments.size).toBe(0);
+  });
+});
+
 describe('GetPaymentUseCase', () => {
+  it('treats an id too long to exist as not found', async () => {
+    const { get, confirm } = setup();
+    const paymentId = 'x'.repeat(65);
+    await expect(get.execute({ paymentId })).rejects.toThrow(PaymentNotFoundError);
+    await expect(confirm.execute({ paymentId, action: 'approve' })).rejects.toThrow(
+      PaymentNotFoundError,
+    );
+  });
+
   it('throws for an unknown id', async () => {
     await expect(setup().get.execute({ paymentId: 'pay_nope' })).rejects.toThrow(
       PaymentNotFoundError,

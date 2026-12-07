@@ -23,7 +23,8 @@ export function isFinal(status: PaymentStatus): status is FinalPaymentStatus {
   return status !== 'pending';
 }
 
-export function isLapsed(payment: Payment, now: Date): boolean {
+// The one lapse rule: checkout shows a lapsed payment as expired before the sweep catches up.
+export function isLapsed(payment: Pick<Payment, 'expiresAt'>, now: Date): boolean {
   return now.getTime() >= payment.expiresAt.getTime();
 }
 

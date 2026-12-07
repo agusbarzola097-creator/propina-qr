@@ -1,14 +1,16 @@
-import { and, eq, inArray, lte } from 'drizzle-orm';
-import type { Database } from '../../../core/database/database.js';
-import { payments, webhookDeliveries, webhookEvents } from '../../../core/database/schema.js';
-import type { FinalPaymentStatus, Payment } from '../domain/entities/payment.entity.js';
-import type { PaymentNotification } from '../domain/entities/payment-notification.entity.js';
+import { and, desc, eq, inArray, lte } from 'drizzle-orm';
+import type { Database } from '../../../../core/database/database.js';
+import type { FinalPaymentStatus, Payment } from '../../domain/entities/payment.entity.js';
+import type { PaymentNotification } from '../../domain/entities/payment-notification.entity.js';
 import type {
   NewPayment,
   NotificationFactory,
   PaymentRepository,
-} from '../domain/payment.repository.js';
-import { toPayment } from './payment.mapper.js';
+} from '../../domain/repositories/payment.repository.js';
+import { payments } from '../models/payment.model.js';
+import { webhookDeliveries } from '../models/webhook-delivery.model.js';
+import { webhookEvents } from '../models/webhook-event.model.js';
+import { toPayment } from '../payment.mapper.js';
 
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
@@ -57,6 +59,16 @@ export class DrizzlePaymentRepository implements PaymentRepository {
   async findById(id: string): Promise<Payment | null> {
     const [row] = await this.db.select().from(payments).where(eq(payments.id, id));
     return row ? toPayment(row) : null;
+  }
+
+  // Served by payments_created_at_idx.
+  async listRecent(limit: number): Promise<Payment[]> {
+    const rows = await this.db
+      .select()
+      .from(payments)
+      .orderBy(desc(payments.createdAt))
+      .limit(limit);
+    return rows.map(toPayment);
   }
 
   transition(

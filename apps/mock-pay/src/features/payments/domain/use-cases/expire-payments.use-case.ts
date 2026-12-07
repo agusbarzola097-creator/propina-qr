@@ -2,7 +2,7 @@ import {
   buildPaymentNotification,
   type WebhookPolicy,
 } from '../entities/payment-notification.entity.js';
-import type { PaymentRepository } from '../payment.repository.js';
+import type { PaymentRepository } from '../repositories/payment.repository.js';
 
 const BATCH_SIZE = 50;
 

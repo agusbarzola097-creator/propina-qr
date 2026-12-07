@@ -1,7 +1,8 @@
 export const checkoutParamsSchema = {
   type: 'object',
   required: ['id'],
-  properties: { id: { type: 'string', maxLength: 64 } },
+  // No maxLength: an id too long to exist is a 404 page, decided by the use-cases.
+  properties: { id: { type: 'string' } },
 } as const;
 
 export const confirmBodySchema = {

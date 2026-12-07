@@ -1,18 +1,22 @@
 import type { FastifyPluginAsync } from 'fastify';
-import type { Database } from '../../core/database/database.js';
+import type { ListRecentDeliveriesUseCase } from '../payments/domain/use-cases/list-recent-deliveries.use-case.js';
+import type { ListRecentPaymentsUseCase } from '../payments/domain/use-cases/list-recent-payments.use-case.js';
 import { panelRoutes } from './api/routes.js';
-import { DrizzlePanelRepository } from './data/drizzle-panel.repository.js';
+import { PaymentsFeaturePanelRepository } from './data/payments-feature-panel.repository.js';
 import { ViewPanelUseCase } from './domain/view-panel.use-case.js';
 
 export interface PanelDeps {
-  readonly db: Database;
+  readonly listRecentPayments: ListRecentPaymentsUseCase;
+  readonly listRecentDeliveries: ListRecentDeliveriesUseCase;
   readonly password: string;
   readonly webhookDuplicate: boolean;
   readonly webhookDelaySeconds: number;
 }
 
 export function createPanel(deps: PanelDeps): FastifyPluginAsync {
-  const viewPanel = new ViewPanelUseCase(new DrizzlePanelRepository(deps.db));
+  const viewPanel = new ViewPanelUseCase(
+    new PaymentsFeaturePanelRepository(deps.listRecentPayments, deps.listRecentDeliveries),
+  );
   return async (app) => {
     await app.register(panelRoutes, {
       viewPanel,

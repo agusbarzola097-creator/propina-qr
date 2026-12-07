@@ -3,7 +3,7 @@ import { buildApp, type Jobs } from '../app.js';
 import type { AppConfig } from '../core/config/config.js';
 import type { DatabaseHandle } from '../core/database/database.js';
 import { FakeWebhookSender } from '../features/webhooks/testing/fake-webhook.repository.js';
-import type { WebhookResponse } from '../features/webhooks/domain/webhook-sender.repository.js';
+import type { WebhookResponse } from '../features/webhooks/domain/repositories/webhook-sender.repository.js';
 import { createTestDatabase } from './pglite-database.js';
 import { TEST_API_KEY, testConfig } from './test-config.js';
 

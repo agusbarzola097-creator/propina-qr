@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { webhookDeliveries, webhookEvents } from '../../../core/database/schema.js';
+import { webhookDeliveries } from '../../payments/data/models/webhook-delivery.model.js';
+import { webhookEvents } from '../../payments/data/models/webhook-event.model.js';
 import {
   authHeaders,
   createTestApp,
@@ -65,6 +66,22 @@ describe('GET /checkout/{id}', () => {
     expect(response.statusCode).toBe(404);
     expect(response.headers['content-type']).toContain('text/html');
     expect(response.body).toContain('No encontramos este pago.');
+  });
+
+  it('answers 404 for an id too long to exist, on the page and on confirm', async () => {
+    const id = 'x'.repeat(200);
+    const page = await t.app.inject({ method: 'GET', url: `/checkout/${id}` });
+    expect(page.statusCode).toBe(404);
+    expect(page.body).toContain('No encontramos este pago.');
+    expect((await confirm(id, 'approve')).statusCode).toBe(404);
+  });
+
+  it('puts one h1 on the pending page', async () => {
+    const response = await t.app.inject({
+      method: 'GET',
+      url: `/checkout/${await createPayment()}`,
+    });
+    expect(response.body.match(/<h1[ >]/g)).toHaveLength(1);
   });
 
   it('shows a final payment with a link back to the merchant', async () => {
@@ -141,7 +158,9 @@ describe('POST /checkout/{id}/confirm', () => {
     expect(get.json().status).toBe('approved');
   });
 
-  it('turns two simultaneous confirmations into a single event', async () => {
+  // PGlite has one connection, so the two requests run one after the other: this proves the second
+  // is a no-op, and the real concurrent case is exercised against Postgres.
+  it('turns a second approve sent together with the first into a single event', async () => {
     const id = await createPayment();
     await Promise.all([confirm(id, 'approve'), confirm(id, 'approve')]);
     expect(await counts()).toEqual({ events: 1, deliveries: 1 });

@@ -3,7 +3,7 @@ import type {
   NewPayment,
   NotificationFactory,
   PaymentRepository,
-} from '../domain/payment.repository.js';
+} from '../domain/repositories/payment.repository.js';
 import type { FinalPaymentStatus } from '../domain/entities/payment.entity.js';
 import type { PaymentNotification } from '../domain/entities/payment-notification.entity.js';
 
@@ -25,6 +25,12 @@ export class FakePaymentRepository implements PaymentRepository {
 
   async findById(id: string): Promise<Payment | null> {
     return this.payments.get(id) ?? null;
+  }
+
+  async listRecent(limit: number): Promise<Payment[]> {
+    return [...this.payments.values()]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, limit);
   }
 
   async transition(

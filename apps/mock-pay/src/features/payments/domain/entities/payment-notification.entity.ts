@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { FinalPaymentStatus, Payment } from './payment.entity.js';
-import { generateEventId } from '../payment-request.value-object.js';
+import { generateEventId } from '../value-objects/prefixed-id.value-object.js';
 
 export const PAYMENT_UPDATED = 'payment.updated';
 

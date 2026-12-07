@@ -2,15 +2,18 @@ import type {
   AttemptRecord,
   DueDelivery,
   WebhookDeliveryRepository,
-} from '../domain/webhook-delivery.repository.js';
+} from '../domain/repositories/webhook-delivery.repository.js';
 import type {
   WebhookRequest,
   WebhookResponse,
   WebhookSender,
-} from '../domain/webhook-sender.repository.js';
+} from '../domain/repositories/webhook-sender.repository.js';
 
 export class FakeWebhookDeliveryRepository implements WebhookDeliveryRepository {
   readonly records = new Map<string, AttemptRecord>();
+
+  /** Ids whose lease another run has taken over. */
+  readonly leaseLost = new Set<string>();
 
   constructor(private readonly due: DueDelivery[]) {}
 
@@ -18,8 +21,10 @@ export class FakeWebhookDeliveryRepository implements WebhookDeliveryRepository 
     return this.due;
   }
 
-  async recordAttempt(id: string, record: AttemptRecord): Promise<void> {
+  async recordAttempt(id: string, _leaseUntil: Date, record: AttemptRecord): Promise<boolean> {
+    if (this.leaseLost.has(id)) return false;
     this.records.set(id, record);
+    return true;
   }
 }
 

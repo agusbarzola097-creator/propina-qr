@@ -1,5 +1,5 @@
-import type { FinalPaymentStatus, Payment } from './entities/payment.entity.js';
-import type { PaymentNotification } from './entities/payment-notification.entity.js';
+import type { FinalPaymentStatus, Payment } from '../entities/payment.entity.js';
+import type { PaymentNotification } from '../entities/payment-notification.entity.js';
 
 export interface NewPayment extends Omit<Payment, 'status' | 'updatedAt'> {
   readonly idempotencyKey: string;
@@ -14,6 +14,8 @@ export interface PaymentRepository {
   /** Inserts the payment unless its idempotency key exists; either way returns the stored one. */
   createIfAbsent(payment: NewPayment): Promise<{ payment: Payment; created: boolean }>;
   findById(id: string): Promise<Payment | null>;
+  /** The most recently created payments, newest first. */
+  listRecent(limit: number): Promise<Payment[]>;
   /**
    * Moves a pending payment to `status` and writes the notification the factory builds, in one
    * transaction. Returns null, writing nothing, when the payment is no longer pending.

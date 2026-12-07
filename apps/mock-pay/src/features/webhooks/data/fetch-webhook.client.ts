@@ -2,7 +2,7 @@ import type {
   WebhookRequest,
   WebhookResponse,
   WebhookSender,
-} from '../domain/webhook-sender.repository.js';
+} from '../domain/repositories/webhook-sender.repository.js';
 
 const TIMEOUT_MS = 5000;
 const MAX_ERROR_LENGTH = 200;

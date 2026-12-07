@@ -8,11 +8,12 @@ import { createCheckout } from './features/checkout/create-checkout.js';
 import { createHealth } from './features/health/create-health.js';
 import { createPanel } from './features/panel/create-panel.js';
 import { createPayments } from './features/payments/create-payments.js';
-import type { WebhookSender } from './features/webhooks/domain/webhook-sender.repository.js';
+import type { WebhookSender } from './features/webhooks/domain/repositories/webhook-sender.repository.js';
 import { createWebhooks } from './features/webhooks/create-webhooks.js';
 
 const DISPATCH_INTERVAL_MS = 2000;
 const EXPIRY_INTERVAL_MS = 30_000;
+const MAX_PARAM_LENGTH = 16_384;
 
 export interface AppDependencies {
   readonly config: AppConfig;
@@ -35,6 +36,9 @@ export function buildApp(deps: AppDependencies): { app: FastifyInstance; jobs: J
     logger: buildLoggerOptions(config),
     // Strict types: an amount sent as "200" is rejected, not coerced.
     ajv: { customOptions: { coerceTypes: false } },
+    // Above the default of 100 an over-long id would get the router's own 404, outside the
+    // contract's envelope; Node's header limit still bounds the URL.
+    maxParamLength: MAX_PARAM_LENGTH,
   });
 
   const payments = createPayments({
@@ -49,7 +53,7 @@ export function buildApp(deps: AppDependencies): { app: FastifyInstance; jobs: J
     },
   });
   const { dispatchWebhooks } = createWebhooks({
-    db,
+    outbox: payments.webhookOutbox,
     clock,
     secret: config.webhookSecret,
     ...(deps.webhookSender ? { sender: deps.webhookSender } : {}),
@@ -66,7 +70,8 @@ export function buildApp(deps: AppDependencies): { app: FastifyInstance; jobs: J
   );
   app.register(
     createPanel({
-      db,
+      listRecentPayments: payments.listRecentPayments,
+      listRecentDeliveries: payments.listRecentDeliveries,
       password: config.panelPassword,
       webhookDuplicate: config.webhookDuplicate,
       webhookDelaySeconds: config.webhookDelaySeconds,
@@ -74,7 +79,10 @@ export function buildApp(deps: AppDependencies): { app: FastifyInstance; jobs: J
   );
 
   const jobs: Jobs = {
-    dispatchWebhooks: async () => void (await dispatchWebhooks.execute()),
+    dispatchWebhooks: async () => {
+      const { leaseLost } = await dispatchWebhooks.execute();
+      if (leaseLost > 0) app.log.warn({ leaseLost }, 'webhook attempts dropped: lease was lost');
+    },
     expirePayments: async () => void (await payments.expirePayments.execute()),
   };
   if (deps.runWorkers ?? true) {

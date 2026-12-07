@@ -54,10 +54,14 @@ export function renderPanelPage(
   deliveries: readonly PanelDelivery[],
   modes: PanelModes,
 ): string {
-  const header = brandHeader('MockPay \u00b7 Panel', [
-    `Webhook duplicado: ${modes.webhookDuplicate ? 'sí' : 'no'}`,
-    `Demora: ${modes.webhookDelaySeconds} s`,
-  ]);
+  const header = brandHeader(
+    'MockPay \u00b7 Panel',
+    [
+      `Webhook duplicado: ${modes.webhookDuplicate ? 'sí' : 'no'}`,
+      `Demora: ${modes.webhookDelaySeconds} s`,
+    ],
+    { asHeading: true },
+  );
   const body = html`<div class="pn-body">
     <h2>Pagos</h2>
     <table class="pn-t">

@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { webhookDeliveries } from '../../core/database/schema.js';
+import { webhookDeliveries } from '../payments/data/models/webhook-delivery.model.js';
 import { TEST_WEBHOOK_SECRET } from '../../testing/test-config.js';
 import { authHeaders, createTestApp, paymentBody, type TestApp } from '../../testing/test-app.js';
 import { verifySignature } from './domain/webhook-signature.value-object.js';
@@ -105,10 +105,30 @@ describe('webhook dispatch', () => {
     ]);
   });
 
-  it('does not send twice when two runs overlap', async () => {
+  // PGlite has one connection, so the two runs are serialized: this proves the second finds the
+  // delivery already settled; SKIP LOCKED under real concurrency is exercised against Postgres.
+  it('does not send twice when a second run starts together with the first', async () => {
     await confirm(await createPayment());
     await Promise.all([t.jobs.dispatchWebhooks(), t.jobs.dispatchWebhooks()]);
     expect(t.sender.sent).toHaveLength(1);
+  });
+
+  it('drops the outcome of an attempt whose lease another run has taken over', async () => {
+    await confirm(await createPayment());
+    const send = t.sender.send.bind(t.sender);
+    t.sender.send = async (request) => {
+      await t.database.db
+        .update(webhookDeliveries)
+        .set({ lockedUntil: new Date('2026-12-07T15:10:00.000Z') });
+      return send(request);
+    };
+    try {
+      await t.jobs.dispatchWebhooks();
+    } finally {
+      t.sender.send = send;
+    }
+
+    expect(await deliveries()).toMatchObject([{ status: 'pending', attempts: 0 }]);
   });
 
   it('claims a delivery again once its lease has expired', async () => {

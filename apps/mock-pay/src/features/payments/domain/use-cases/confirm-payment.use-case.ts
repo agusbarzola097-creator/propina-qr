@@ -8,7 +8,8 @@ import {
   buildPaymentNotification,
   type WebhookPolicy,
 } from '../entities/payment-notification.entity.js';
-import type { PaymentRepository } from '../payment.repository.js';
+import type { PaymentRepository } from '../repositories/payment.repository.js';
+import { canBePaymentId } from '../value-objects/prefixed-id.value-object.js';
 
 export interface ConfirmPaymentInput {
   readonly paymentId: string;
@@ -28,6 +29,7 @@ export class ConfirmPaymentUseCase {
   ) {}
 
   async execute(input: ConfirmPaymentInput): Promise<ConfirmPaymentOutput> {
+    if (!canBePaymentId(input.paymentId)) throw new PaymentNotFoundError();
     const payment = await this.payments.findById(input.paymentId);
     if (!payment) throw new PaymentNotFoundError();
 

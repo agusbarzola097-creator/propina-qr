@@ -1,5 +1,5 @@
-import { returnUrlFor } from './checkout-page.entity.js';
-import type { CheckoutAction, CheckoutPayments } from './checkout-payment.repository.js';
+import { returnUrlFor } from '../checkout-page.entity.js';
+import type { CheckoutAction, CheckoutPayments } from '../checkout-payment.repository.js';
 
 export interface ConfirmCheckoutInput {
   readonly paymentId: string;

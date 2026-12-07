@@ -1,6 +1,6 @@
-import type { PaymentStatus } from '../../payments/domain/entities/payment.entity.js';
-import { displayStatus, returnUrlFor } from './checkout-page.entity.js';
-import type { CheckoutPayment, CheckoutPayments } from './checkout-payment.repository.js';
+import type { PaymentStatus } from '../../../payments/domain/entities/payment.entity.js';
+import { displayStatus, returnUrlFor } from '../checkout-page.entity.js';
+import type { CheckoutPayment, CheckoutPayments } from '../checkout-payment.repository.js';
 
 export interface ViewCheckoutInput {
   readonly paymentId: string;

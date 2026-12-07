@@ -5,12 +5,12 @@ const STYLES = `
 *{box-sizing:border-box;margin:0}
 body{background:#F3F4F6;color:#111827;font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .mp-top{height:56px;background:#4338CA;color:#fff;display:flex;align-items:center;gap:12px;padding:0 20px}
-.mp-top b{font-size:18px;letter-spacing:-.01em}
+.mp-top b,.mp-top h1{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .mp-pill{font-size:12px;line-height:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 8px;border-radius:999px}
 .mp-main{padding:20px 16px;display:flex;flex-direction:column;gap:16px;max-width:420px;margin:0 auto}
 .mp-card{background:#fff;border:1px solid #E5E7EB;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:6px}
 .mp-center{align-items:center;text-align:center;gap:10px;padding:32px 20px}
-.mp-sub{color:#4B5563}.mp-sub.small{font-size:13px}
+.mp-sub{color:#4B5563;font:inherit}.mp-sub.small{font-size:13px}
 .mp-amt{font-size:34px;line-height:40px;font-weight:700;font-variant-numeric:tabular-nums}
 .mp-amt span{font-size:15px;color:#4B5563;font-weight:600}
 .mp-desc{font-weight:500;margin-top:6px;overflow-wrap:anywhere}
@@ -51,7 +51,17 @@ export function pageLayout({ title, header, body, extraStyles = '' }: PageOption
     </html>`.value;
 }
 
-export const brandHeader = (title: string, pills: readonly string[]): SafeHtml =>
-  html`<header class="mp-top">
-    <b>${title}</b>${pills.map((pill) => html`<span class="mp-pill">${pill}</span>`)}
-  </header>`;
+// A page whose own content has no heading of its own makes the brand title its h1.
+export const brandHeader = (
+  title: string,
+  pills: readonly string[],
+  { asHeading = false }: { asHeading?: boolean } = {},
+): SafeHtml => {
+  const pillList = pills.map((pill) => html`<span class="mp-pill">${pill}</span>`);
+  return asHeading
+    ? html`<header class="mp-top">
+        <h1>${title}</h1>
+        ${pillList}
+      </header>`
+    : html`<header class="mp-top"><b>${title}</b>${pillList}</header>`;
+};

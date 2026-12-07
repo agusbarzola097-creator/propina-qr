@@ -1,5 +1,5 @@
 import type { InferSelectModel } from 'drizzle-orm';
-import type { payments } from '../../../core/database/schema.js';
+import type { payments } from './models/payment.model.js';
 import {
   FINAL_STATUSES,
   type Payment,

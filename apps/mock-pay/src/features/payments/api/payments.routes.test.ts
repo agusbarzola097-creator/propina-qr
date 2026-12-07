@@ -82,7 +82,9 @@ describe('POST /v1/payments', () => {
     expect(response.json().error.code).toBe('idempotency_key_reused');
   });
 
-  it('creates a single payment for two simultaneous requests with the same key', async () => {
+  // PGlite has one connection, so these requests run one after the other: this proves the replay
+  // path, and the real concurrent case is exercised against Postgres (ON CONFLICT DO NOTHING).
+  it('creates a single payment when a second request arrives with the same key', async () => {
     const [a, b] = await Promise.all([post(paymentBody()), post(paymentBody())]);
     expect(a.json().id).toBe(b.json().id);
     expect([a, b].filter((r) => r.headers['idempotent-replayed'] === 'true')).toHaveLength(1);
@@ -106,6 +108,9 @@ describe('POST /v1/payments', () => {
     ['external_reference', { external_reference: 'x'.repeat(256) }],
     ['notification_url', { notification_url: 'ftp://x.test/' }],
     ['return_url', { return_url: 'not a url' }],
+    ['notification_url', { notification_url: 'http://a:b' }],
+    ['return_url', { return_url: 'http://[x' }],
+    ['return_url', { return_url: 'https://exa%mple' }],
   ])('answers 400 invalid_request naming %s for %j', async (param, override) => {
     const response = await post(paymentBody(override));
     expect(response.statusCode).toBe(400);
@@ -121,6 +126,16 @@ describe('POST /v1/payments', () => {
 });
 
 describe('GET /v1/payments/{id}', () => {
+  it('answers 404 payment_not_found for an id too long to exist', async () => {
+    const response = await t.app.inject({
+      method: 'GET',
+      url: `/v1/payments/${'x'.repeat(200)}`,
+      headers: authHeaders(),
+    });
+    expect(response.statusCode).toBe(404);
+    expect(response.json().error.code).toBe('payment_not_found');
+  });
+
   it('returns the payment, and 404 for an unknown id', async () => {
     const created = (await post(paymentBody())).json();
 

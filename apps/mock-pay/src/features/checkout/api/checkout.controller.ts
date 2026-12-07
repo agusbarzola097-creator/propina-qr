@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { CheckoutAction } from '../domain/checkout-payment.repository.js';
-import type { ConfirmCheckoutUseCase } from '../domain/confirm-checkout.use-case.js';
-import type { ViewCheckoutUseCase } from '../domain/view-checkout.use-case.js';
+import type { ConfirmCheckoutUseCase } from '../domain/use-cases/confirm-checkout.use-case.js';
+import type { ViewCheckoutUseCase } from '../domain/use-cases/view-checkout.use-case.js';
 import { renderCheckoutPage } from './views/checkout-page.view.js';
 
 export interface CheckoutControllerDeps {

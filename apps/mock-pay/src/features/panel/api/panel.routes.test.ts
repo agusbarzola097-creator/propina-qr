@@ -64,6 +64,7 @@ describe('panel with a password', () => {
     expect(response.body).toContain('class="pn-st approved"');
     expect(response.body).toContain('class="pn-st pending"');
     expect(response.body).toContain('&lt;b&gt;ref&lt;/b&gt;');
+    expect(response.body.match(/<h1[ >]/g)).toHaveLength(1);
   });
 });
 

@@ -25,7 +25,8 @@ export const createPaymentBodySchema = {
 export const paymentParamsSchema = {
   type: 'object',
   required: ['id'],
-  properties: { id: { type: 'string', maxLength: 64 } },
+  // No maxLength: an id too long to exist is a 404 payment_not_found, decided by the use-cases.
+  properties: { id: { type: 'string' } },
 } as const;
 
 export const paymentResponseSchema = {

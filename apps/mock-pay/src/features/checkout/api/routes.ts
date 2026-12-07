@@ -22,7 +22,7 @@ export const checkoutRoutes: FastifyPluginAsync<CheckoutControllerDeps> = async 
 
   app.setErrorHandler((error, request, reply) => {
     const { status } = mapError(error);
-    if (status >= 500) request.log.error(error);
+    if (status >= 500) request.log.error({ err: error }, 'request failed');
     return reply
       .status(status)
       .type('text/html; charset=utf-8')

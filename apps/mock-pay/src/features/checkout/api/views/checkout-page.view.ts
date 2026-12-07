@@ -1,6 +1,6 @@
 import { html, type SafeHtml } from '../../../../shared/ui/html.js';
 import { brandHeader, pageLayout } from '../../../../shared/ui/page-layout.js';
-import type { ViewCheckoutOutput } from '../../domain/view-checkout.use-case.js';
+import type { ViewCheckoutOutput } from '../../domain/use-cases/view-checkout.use-case.js';
 import { formatAmount, formatClock } from '../../../../shared/ui/format.js';
 
 const HEADER = brandHeader('MockPay', ['Entorno de prueba']);
@@ -21,7 +21,7 @@ const page = (title: string, body: SafeHtml) =>
 
 function pendingView({ payment }: ViewCheckoutOutput): SafeHtml {
   return html`<div class="mp-card">
-    <p class="mp-sub">Pagás</p>
+    <h1 class="mp-sub">Pagás</h1>
     <div class="mp-amt">${formatAmount(payment.amount)} <span>${payment.currency}</span></div>
     <p class="mp-desc">${payment.description}</p>
     <p class="mp-sub small">Vence a las ${formatClock(payment.expiresAt)}</p>
