@@ -1,13 +1,19 @@
 import type { FastifyPluginAsync } from 'fastify';
+import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { HealthController } from './health.controller.js';
+import { healthOkSchema, healthUnavailableSchema } from './health.schema.js';
 
-const healthResponse = {
-  type: 'object',
-  required: ['status'],
-  properties: { status: { type: 'string', enum: ['ok'] } },
-} as const;
-
-export const healthRoutes: FastifyPluginAsync = async (app) => {
-  app.get('/health', { schema: { response: { 200: healthResponse } } }, async () => ({
-    status: 'ok' as const,
-  }));
-};
+export const healthRoutes =
+  (controller: HealthController): FastifyPluginAsync =>
+  async (app) => {
+    app
+      .withTypeProvider<ZodTypeProvider>()
+      .get(
+        '/health',
+        { schema: { response: { 200: healthOkSchema, 503: healthUnavailableSchema } } },
+        async (_request, reply) => {
+          const { statusCode, body } = await controller.check();
+          return reply.code(statusCode).send(body);
+        },
+      );
+  };
