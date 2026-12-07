@@ -211,7 +211,7 @@ Título "MockPay · Panel", los modos activos como pastillas ("Webhook duplicado
 - Contrastes en `tokens.md`. El ámbar no lleva información solo: el chip elegido también cambia de borde y tiene `aria-checked`.
 - `prefers-reduced-motion`: sin giro ni pulso; los skeleton quedan quietos.
 
-## Abierto
+## Resuelto
 
-- **`publicCode` en `GET /tip/tips/{tipId}`**: "Intentar de nuevo" (R4, R6) necesita volver a `/t/{publicCode}` y el contrato no lo devuelve. Recomendación: agregar `staff.publicCode` a esa respuesta (cambio de contrato con su issue; no es secreto, está impreso en el QR). Mientras tanto, tip-web guarda `publicCode` en `sessionStorage` con clave `tipId` al crear la propina; si no lo encuentra, se ve R5.
-- **Paquete de tokens**: ver `tokens.md`, Abierto.
+- `GET /tip/tips/{tipId}` devuelve `staff.publicCode` (`contracts/bff-public.md`), así "Intentar de nuevo" (R4, R6) vuelve a `/t/{publicCode}`. Si la respuesta es 404, se ve R5.
+- Los tokens viven en `packages/design-tokens/theme.css` (`architecture.md`, Monorepo y paquetes compartidos).

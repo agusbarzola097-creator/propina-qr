@@ -13,7 +13,7 @@ Propuesta: un paquete solo de CSS, `packages/design-tokens/theme.css`, que cada 
 @import "@propina-qr/design-tokens/theme.css";
 ```
 
-`architecture.md` hoy solo permite `packages/config` y `packages/bff-contract`; agregar este paquete es un cambio de arquitectura que tiene que aprobarse (ver "Abierto" al final). La alternativa sin paquete nuevo es copiar el bloque en los dos `globals.css` con un test que compare que sean iguales.
+El paquete `packages/design-tokens` está en `architecture.md` (Monorepo y paquetes compartidos).
 
 ## Dirección
 
@@ -122,7 +122,3 @@ Breakpoints: los de Tailwind sin cambios (`md` 768, `lg` 1024, `xl` 1280). Se es
 ## Modo oscuro
 
 Fuera de alcance: no lo pide el desafío y duplicaría la verificación visual. Los tokens semánticos permiten agregarlo después redefiniendo los mismos nombres bajo `prefers-color-scheme: dark`.
-
-## Abierto
-
-- **El paquete `packages/design-tokens`** necesita una línea en `architecture.md` (Monorepo y paquetes compartidos) y en el ADR 0001. Es CSS sin código de dominio. Lo decide quien mantiene la arquitectura; si se rechaza, se copia el bloque con un test de igualdad.
