@@ -5,7 +5,10 @@ import { adminAuthRoutes } from './api/routes.js';
 import { HttpAdminCredentialsClient } from './data/http-admin-credentials.client.js';
 
 export const createAdminAuth =
-  (upstream: UpstreamClient, config: Pick<AppConfig, 'nodeEnv' | 'sessionTtlSeconds'>): FastifyPluginAsync =>
+  (
+    upstream: UpstreamClient,
+    config: Pick<AppConfig, 'nodeEnv' | 'sessionTtlSeconds'>,
+  ): FastifyPluginAsync =>
   async (app) => {
     await app.register(adminAuthRoutes, {
       prefix: '/admin',

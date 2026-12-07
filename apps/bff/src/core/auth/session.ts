@@ -21,7 +21,9 @@ export function encodeSession(session: Session): string {
 /** The cookie signature was already checked; this reads the payload and enforces the absolute expiry. */
 export function decodeSession(raw: string, now: number = nowInSeconds()): Session | undefined {
   try {
-    const parsed = sessionSchema.safeParse(JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')));
+    const parsed = sessionSchema.safeParse(
+      JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')),
+    );
     return parsed.success && parsed.data.exp > now ? parsed.data : undefined;
   } catch {
     return undefined;

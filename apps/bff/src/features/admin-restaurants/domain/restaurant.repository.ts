@@ -1,8 +1,4 @@
-import type {
-  CreateRestaurantBody,
-  Restaurant,
-  UpdateRestaurantBody,
-} from '@propina/bff-contract';
+import type { CreateRestaurantBody, Restaurant, UpdateRestaurantBody } from '@propina/bff-contract';
 
 export interface RestaurantRepository {
   list(): Promise<Restaurant[]>;

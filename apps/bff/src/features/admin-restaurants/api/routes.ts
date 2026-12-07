@@ -19,7 +19,7 @@ export const adminRestaurantsRoutes: FastifyPluginAsync<AdminRestaurantsRoutesOp
   { restaurants },
 ) => {
   const app = instance.withTypeProvider<ZodTypeProvider>();
-  app.addHook('onRequest', requireSession);
+  app.addHook('preValidation', requireSession);
 
   app.get('/', { schema: { response: { 200: restaurantListSchema } } }, async () => ({
     items: await restaurants.list(),

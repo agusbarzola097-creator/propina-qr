@@ -1,4 +1,9 @@
-import { staffSchema, type CreateStaffBody, type ListStaffQuery, type UpdateStaffBody } from '@propina/bff-contract';
+import {
+  staffSchema,
+  type CreateStaffBody,
+  type ListStaffQuery,
+  type UpdateStaffBody,
+} from '@propina/bff-contract';
 import { z } from 'zod';
 import type { UpstreamClient } from '../../../../core/http/upstream-client.js';
 import type { ApiStaff, StaffRepository } from '../../domain/repositories/staff.repository.js';
@@ -16,11 +21,15 @@ export class HttpStaffClient implements StaffRepository {
   }
 
   async get(id: string): Promise<ApiStaff> {
-    return apiStaffSchema.parse(await this.upstream.json({ method: 'GET', path: `${BASE_PATH}/${id}` }));
+    return apiStaffSchema.parse(
+      await this.upstream.json({ method: 'GET', path: `${BASE_PATH}/${id}` }),
+    );
   }
 
   async create(body: CreateStaffBody): Promise<ApiStaff> {
-    return apiStaffSchema.parse(await this.upstream.json({ method: 'POST', path: BASE_PATH, body }));
+    return apiStaffSchema.parse(
+      await this.upstream.json({ method: 'POST', path: BASE_PATH, body }),
+    );
   }
 
   async update(id: string, body: UpdateStaffBody): Promise<ApiStaff> {

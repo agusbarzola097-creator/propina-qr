@@ -16,7 +16,10 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   API_INTERNAL_URL: z.url(),
   INTERNAL_API_TOKEN: z.string().min(MIN_SECRET_LENGTH),
-  SESSION_SECRET: z.string().transform(csv).pipe(z.array(z.string().min(MIN_SECRET_LENGTH)).min(1)),
+  SESSION_SECRET: z
+    .string()
+    .transform(csv)
+    .pipe(z.array(z.string().min(MIN_SECRET_LENGTH)).min(1)),
   SESSION_TTL_SECONDS: z.coerce.number().int().min(1).default(DEFAULT_SESSION_TTL_SECONDS),
   CORS_ORIGINS: z.string().transform(csv).pipe(z.array(z.string()).min(1)),
   TIP_WEB_PUBLIC_URL: z.url(),

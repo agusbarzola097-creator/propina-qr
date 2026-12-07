@@ -31,7 +31,7 @@ export const adminAuthRoutes: FastifyPluginAsync<AdminAuthRoutesOptions> = async
 
   app.get(
     '/me',
-    { onRequest: requireSession, schema: { response: { 200: adminResponseSchema } } },
+    { preValidation: requireSession, schema: { response: { 200: adminResponseSchema } } },
     (request) => {
       if (!request.session) throw new UnauthenticatedError();
       return controller.me(request.session);

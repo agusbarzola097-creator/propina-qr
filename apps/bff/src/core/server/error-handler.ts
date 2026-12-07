@@ -12,7 +12,12 @@ interface Outcome {
   readonly body: ErrorEnvelope;
 }
 
-const outcome = (statusCode: number, code: string, message: string, details?: ErrorEnvelope['error']['details']): Outcome => ({
+const outcome = (
+  statusCode: number,
+  code: string,
+  message: string,
+  details?: ErrorEnvelope['error']['details'],
+): Outcome => ({
   statusCode,
   body: { error: { code, message, ...(details ? { details } : {}) } },
 });
@@ -30,7 +35,8 @@ function relayUpstream(error: UpstreamHttpError, request: FastifyRequest): Outco
       return outcome(error.status, code, message, error.status === 400 ? details : undefined);
     }
     if (error.status === 401 && code === 'INVALID_CREDENTIALS') return outcome(401, code, message);
-    if (error.status === 502 && code === 'PAYMENT_PROVIDER_UNAVAILABLE') return outcome(502, code, message);
+    if (error.status === 502 && code === 'PAYMENT_PROVIDER_UNAVAILABLE')
+      return outcome(502, code, message);
     if (error.status === 401 && code === 'UNAUTHORIZED_CALLER') {
       request.log.error('The api rejected the internal token: check INTERNAL_API_TOKEN');
       return internalError();

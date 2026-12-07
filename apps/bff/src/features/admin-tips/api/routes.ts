@@ -18,7 +18,7 @@ export const adminTipsRoutes: FastifyPluginAsync<AdminTipsRoutesOptions> = async
   { tips },
 ) => {
   const app = instance.withTypeProvider<ZodTypeProvider>();
-  app.addHook('onRequest', requireSession);
+  app.addHook('preValidation', requireSession);
 
   app.get(
     '/tips',

@@ -19,11 +19,15 @@ export class HttpRestaurantClient implements RestaurantRepository {
   }
 
   async get(id: string): Promise<Restaurant> {
-    return restaurantSchema.parse(await this.upstream.json({ method: 'GET', path: `${BASE_PATH}/${id}` }));
+    return restaurantSchema.parse(
+      await this.upstream.json({ method: 'GET', path: `${BASE_PATH}/${id}` }),
+    );
   }
 
   async create(body: CreateRestaurantBody): Promise<Restaurant> {
-    return restaurantSchema.parse(await this.upstream.json({ method: 'POST', path: BASE_PATH, body }));
+    return restaurantSchema.parse(
+      await this.upstream.json({ method: 'POST', path: BASE_PATH, body }),
+    );
   }
 
   async update(id: string, body: UpdateRestaurantBody): Promise<Restaurant> {

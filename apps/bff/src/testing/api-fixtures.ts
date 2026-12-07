@@ -83,7 +83,11 @@ export const apiSummary = {
   totalCents: 200000,
   approvedCount: 1,
   byRestaurant: [
-    { restaurant: { id: IDS.restaurant, name: 'Bar Central' }, totalCents: 200000, approvedCount: 1 },
+    {
+      restaurant: { id: IDS.restaurant, name: 'Bar Central' },
+      totalCents: 200000,
+      approvedCount: 1,
+    },
   ],
   byStaff: [
     {
@@ -95,6 +99,10 @@ export const apiSummary = {
   ],
 };
 
-export const apiError = (code: string, message = code, details?: { path: string; message: string }[]) => ({
+export const apiError = (
+  code: string,
+  message = code,
+  details?: { path: string; message: string }[],
+) => ({
   error: { code, message, ...(details ? { details } : {}) },
 });

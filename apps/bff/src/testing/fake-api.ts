@@ -69,7 +69,10 @@ function defaultRoutes(): Record<string, Handler> {
     [`PATCH /v1/admin/restaurants/${IDS.restaurant}`]: () => ok(apiRestaurant),
     'GET /v1/admin/staff': () => ok({ items: [apiStaff] }),
     [`GET /v1/admin/staff/${IDS.staff}`]: () => ok(apiStaff),
-    [`GET /v1/admin/staff/${IDS.missing}`]: () => ({ status: 404, body: apiError('STAFF_NOT_FOUND') }),
+    [`GET /v1/admin/staff/${IDS.missing}`]: () => ({
+      status: 404,
+      body: apiError('STAFF_NOT_FOUND'),
+    }),
     'POST /v1/admin/staff': () => ok(apiStaff, 201),
     [`PATCH /v1/admin/staff/${IDS.staff}`]: () => ok(apiStaff),
     'GET /v1/admin/tips': () => ok(apiTipPage),
@@ -127,4 +130,3 @@ export async function startFakeApi(): Promise<FakeApi> {
       }),
   };
 }
-

@@ -6,11 +6,7 @@ import {
   type TipResult,
 } from '@propina/bff-contract';
 import type { UpstreamClient } from '../../../core/http/upstream-client.js';
-import type {
-  ApiPublicStaff,
-  CreateTipRequest,
-  TipRepository,
-} from '../domain/tip.repository.js';
+import type { ApiPublicStaff, CreateTipRequest, TipRepository } from '../domain/tip.repository.js';
 
 const apiPublicStaffSchema = publicStaffSchema.omit({ initials: true });
 const CREATE_TIP_TIMEOUT_MS = 10_000;

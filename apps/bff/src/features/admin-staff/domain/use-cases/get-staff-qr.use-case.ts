@@ -21,7 +21,10 @@ export class GetStaffQrUseCase {
 
   async execute(input: GetStaffQrInput): Promise<GetStaffQrOutput> {
     const { publicCode } = await this.staff.get(input.id);
-    const image = await this.images.render(buildTipUrl(this.tipWebPublicUrl, publicCode), input.format);
+    const image = await this.images.render(
+      buildTipUrl(this.tipWebPublicUrl, publicCode),
+      input.format,
+    );
     return { publicCode, image };
   }
 }

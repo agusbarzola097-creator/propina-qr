@@ -21,7 +21,9 @@ export const zodValidatorCompiler: FastifySchemaCompiler<z.ZodType> =
       message: issue.message,
     }));
     const [first] = details;
-    return { error: new ValidationError(first ? `${first.path}: ${first.message}` : 'Invalid', details) };
+    return {
+      error: new ValidationError(first ? `${first.path}: ${first.message}` : 'Invalid', details),
+    };
   };
 
 // Parsing the reply also guards against an api answer that drifted from the contract.

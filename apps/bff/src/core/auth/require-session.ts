@@ -10,7 +10,7 @@ declare module 'fastify' {
   }
 }
 
-/** onRequest hook for every /admin route that needs a session. Makes no network call. */
+/** preValidation hook (after the rate limit, which runs on request) for every /admin route that needs a session. Makes no network call. */
 export async function requireSession(request: FastifyRequest): Promise<void> {
   const signed = request.cookies[SESSION_COOKIE_NAME];
   const unsigned = signed ? request.unsignCookie(signed) : undefined;

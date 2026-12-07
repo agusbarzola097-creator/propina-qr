@@ -31,7 +31,7 @@ export const adminStaffRoutes: FastifyPluginAsync<AdminStaffRoutesOptions> = asy
 ) => {
   const app = instance.withTypeProvider<ZodTypeProvider>();
   const controller = new StaffController(options.getStaffQr);
-  app.addHook('onRequest', requireSession);
+  app.addHook('preValidation', requireSession);
 
   app.get(
     '/',
@@ -67,7 +67,6 @@ export const adminStaffRoutes: FastifyPluginAsync<AdminStaffRoutesOptions> = asy
   app.get(
     '/:id/qr',
     { schema: { params: idParamsSchema, querystring: qrQuerySchema } },
-    (request, reply) =>
-      controller.sendQr({ id: request.params.id, ...request.query }, reply),
+    (request, reply) => controller.sendQr({ id: request.params.id, ...request.query }, reply),
   );
 };

@@ -8,7 +8,11 @@ import type {
 export class HttpWebhookForwardClient implements WebhookForwardRepository {
   constructor(private readonly upstream: UpstreamClient) {}
 
-  forward({ body, contentType, signature }: WebhookForwardRequest): Promise<WebhookForwardResponse> {
+  forward({
+    body,
+    contentType,
+    signature,
+  }: WebhookForwardRequest): Promise<WebhookForwardResponse> {
     return this.upstream.raw({
       path: '/webhooks/mock-pay',
       body,

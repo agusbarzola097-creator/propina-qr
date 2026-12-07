@@ -172,7 +172,9 @@ describe('session on /admin/*', () => {
   it('keeps accepting cookies signed with the previous secret after a rotation', async () => {
     const cookie = await t.login();
     await t.close();
-    t = await startTestApp({ sessionSecrets: ['a-new-secret-0123456789', 'test-session-secret-0123456789'] });
+    t = await startTestApp({
+      sessionSecrets: ['a-new-secret-0123456789', 'test-session-secret-0123456789'],
+    });
     const response = await t.app.inject({ method: 'GET', url: '/admin/me', headers: { cookie } });
     expect(response.statusCode).toBe(200);
   });
