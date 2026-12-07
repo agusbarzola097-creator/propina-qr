@@ -9,7 +9,7 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 | Variable | Para qué | Ejemplo | Railway |
 | --- | --- | --- | --- |
 | `PORT` | Puerto en el que escucha. | `8080` | `8080` fijo, para que las referencias `${{<servicio>.PORT}}` sean estables |
-| `NODE_ENV` | `production` activa `Secure` en la cookie y apaga logs de desarrollo. | `production` | |
+| `NODE_ENV` | `production` apaga logs de desarrollo. | `production` | |
 | `LOG_LEVEL` | Nivel de pino (solo backends). | `info` | |
 
 ## api
@@ -35,10 +35,12 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 | `API_INTERNAL_URL` | Base de la api por la red privada. | `http://<host-privado-de-api>:8080` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}` |
 | `INTERNAL_API_TOKEN` | Secreto. Se manda en `X-Internal-Token`. | `<32+ bytes aleatorios, base64url>` | `${{shared.INTERNAL_API_TOKEN}}` |
 | `SESSION_SECRET` | Secreto. Firma de la cookie de sesión. Admite dos valores separados por coma para rotar (firma con el primero). Cambiarlo cierra todas las sesiones. | `<32+ bytes aleatorios, base64url>` | |
-| `SESSION_TTL_SECONDS` | Vida de la sesión. | `28800` | |
-| `CORS_ORIGINS` | Orígenes permitidos, separados por coma. | `https://<dominio-de-tip-web>,https://<dominio-de-backoffice>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}},https://${{backoffice-web.RAILWAY_PUBLIC_DOMAIN}}` |
+| `SESSION_TTL_SECONDS` | Vida de la sesión, entero de 1 a 86400. Una cookie firmada que dure más que esto se rechaza. | `28800` | |
+| `CORS_ORIGINS` | Orígenes permitidos, separados por coma. Cada uno es `esquema://host[:puerto]`, sin ruta ni barra final. | `https://<dominio-de-tip-web>,https://<dominio-de-backoffice>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}},https://${{backoffice-web.RAILWAY_PUBLIC_DOMAIN}}` |
 | `TIP_WEB_PUBLIC_URL` | Base de la URL que codifica el QR y de `tipUrl`. | `https://<dominio-de-tip-web>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}}` |
-| `TRUST_PROXY_HOPS` | Saltos de proxy confiables para calcular la IP del cliente. | `1` | |
+| `TRUST_PROXY_HOPS` | Saltos de proxy confiables para calcular la IP del cliente (por defecto `1`, el borde de Railway). `0` donde nada va delante del bff, como en compose: así nadie fija su IP con `X-Forwarded-For`. | `1` | |
+| `COOKIE_SECURE` | `true` (por defecto) o `false`. Atributo `Secure` de la cookie de sesión. Solo se apaga donde el stack se sirve por `http`, como el compose local; Safari descarta una cookie `Secure` en `http://localhost`. | `true` | |
+| `HOST` | Interfaz en la que escucha. | `::` (por defecto: IPv4 e IPv6) | |
 
 ## tip-web y backoffice-web
 
@@ -62,4 +64,4 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 
 ## Local
 
-En `docker-compose.yml` las URLs apuntan a los nombres de servicio de compose (`http://api:8080`, `http://bff:8080`, `http://mock-pay:8080`), salvo las que abre el navegador: `MOCKPAY_PUBLIC_URL=http://localhost:8082` y `TIP_WEB_PUBLIC_URL=http://localhost:3000`. `NODE_ENV` no es `production`, así que la cookie no lleva `Secure` y funciona en `http://localhost`.
+En `docker-compose.yml` las URLs apuntan a los nombres de servicio de compose (`http://api:8080`, `http://bff:8080`, `http://mock-pay:8080`), salvo las que abre el navegador: `MOCKPAY_PUBLIC_URL=http://localhost:8082` y `TIP_WEB_PUBLIC_URL=http://localhost:3000`. El bff corre con `NODE_ENV=production` pero sirve por `http://localhost`, así que compose fija `COOKIE_SECURE=false` (la cookie no lleva `Secure` y Safari la acepta) y `TRUST_PROXY_HOPS=0` (nada va delante del puerto 8080 publicado).

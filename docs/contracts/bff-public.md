@@ -28,6 +28,7 @@ Una sola forma para todo error:
 | 401 | `INVALID_CREDENTIALS` | Login con email inexistente o contraseña incorrecta (indistinguibles). |
 | 404 | `STAFF_NOT_FOUND`, `TIP_NOT_FOUND`, `RESTAURANT_NOT_FOUND`, `NOT_FOUND` | El recurso no existe. `STAFF_NOT_FOUND` en `/tip/*` también cubre personal inactivo. |
 | 409 | `TIP_NOT_PAYABLE` | Se reintentó crear una propina con una clave cuya propina ya no está `pending` y no tiene checkout. |
+| 413 | `PAYLOAD_TOO_LARGE` | Cualquier ruta: el cuerpo supera el límite (16 KB; 64 KB en el webhook). |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Mutación sin `application/json`. |
 | 422 | `AMOUNT_OUT_OF_RANGE` | Monto fuera de `amount.minCents`..`amount.maxCents`. |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | Misma `Idempotency-Key` con otro cuerpo. |
@@ -58,7 +59,7 @@ Una página más allá del final devuelve `items` vacío.
 
 ### Sesión
 
-- `POST /admin/login` correcto responde con `Set-Cookie: pq_session=<valor>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800` (`Secure` solo con `NODE_ENV=production`).
+- `POST /admin/login` correcto responde con `Set-Cookie: pq_session=<valor>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800` (`Secure` salvo con `COOKIE_SECURE=false`, que usa solo el entorno local por http).
 - El valor es `base64url(JSON)` firmado con HMAC-SHA256: `{ "sub": "<adminId>", "email": "<email>", "role": "admin", "exp": <segundos unix> }`. Los frontends no lo leen.
 - Vencimiento absoluto a las 8 h; no se renueva con el uso. Toda ruta `/admin/*` salvo `login` y `logout` exige la cookie y responde 401 `UNAUTHENTICATED` sin ella, con firma inválida o vencida.
 - `POST /admin/logout` borra la cookie (`Max-Age=0`). No hay revocación del lado del servidor (ADR 0005).
