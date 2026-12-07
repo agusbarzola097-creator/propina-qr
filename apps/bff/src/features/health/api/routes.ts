@@ -7,7 +7,7 @@ const healthResponse = {
 } as const;
 
 export const healthRoutes: FastifyPluginAsync = async (app) => {
-  app.get('/health', { schema: { response: { 200: healthResponse } } }, async () => ({
+  app.get('/health', { config: { rateLimit: false }, schema: { response: { 200: healthResponse } } }, async () => ({
     status: 'ok' as const,
   }));
 };
