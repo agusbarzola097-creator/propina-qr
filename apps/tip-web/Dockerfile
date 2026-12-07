@@ -14,7 +14,7 @@ RUN npm ci --ignore-scripts
 COPY packages packages
 COPY apps/tip-web apps/tip-web
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build -w apps/tip-web
+RUN npm run build -w @propina/bff-contract && npm run build -w apps/tip-web
 
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production     NEXT_TELEMETRY_DISABLED=1     PORT=8080     HOSTNAME=0.0.0.0

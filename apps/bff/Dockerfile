@@ -13,7 +13,7 @@ COPY apps/mock-pay/package.json apps/mock-pay/
 RUN npm ci --ignore-scripts
 COPY packages packages
 COPY apps/bff apps/bff
-RUN npm run build -w apps/bff
+RUN npm run build -w @propina/bff-contract && npm run build -w apps/bff
 
 FROM node:24-alpine AS prod-deps
 WORKDIR /repo
@@ -32,6 +32,8 @@ ENV NODE_ENV=production     PORT=8080
 WORKDIR /repo
 COPY --from=prod-deps /repo/node_modules node_modules
 COPY apps/bff/package.json apps/bff/
+COPY packages/bff-contract/package.json packages/bff-contract/
+COPY --from=build /repo/packages/bff-contract/dist packages/bff-contract/dist
 COPY --from=build /repo/apps/bff/dist apps/bff/dist
 USER node
 EXPOSE 8080

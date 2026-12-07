@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@propina/bff-contract": "*",
     "fastify": "^5.0.0",
     "zod": "^4.0.0"
   },
