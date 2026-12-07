@@ -178,6 +178,7 @@ apps/
 packages/
   config/          tsconfig base, configuración de ESLint (flat) y Prettier
   bff-contract/    esquemas Zod y tipos de contracts/bff-public.md, y forward() del proxy
+  design-tokens/   theme.css con el bloque @theme de Tailwind (design/tokens.md), solo CSS
 docker/postgres-init.sql
 docker-compose.yml
 scripts/
@@ -185,6 +186,7 @@ docs/
 ```
 
 - `packages/config` lo importan todos.
+- `packages/design-tokens` lo importan solo los dos frontends: es CSS, sin código, así los dos usan los mismos colores, tamaños y radios. Los componentes (`Button`, `Field`...) viven en el `src/shared/ui/` de cada frontend.
 - `packages/bff-contract` lo importan el bff (para definir sus rutas con los mismos esquemas) y los dos frontends (para validar respuestas). `forward()` usa `Request` y `Response` estándar, sin importar Next.
 - **Prohibido**: que la api o mock-pay importen `bff-contract`; cualquier paquete compartido entre la api y mock-pay salvo `config`; un paquete con código de dominio; un `packages/shared` o `utils`. El contrato bff ↔ api no es un paquete: cada lado escribe sus esquemas desde `contracts/bff-api.md`, como con un servicio de otro equipo. Como npm workspaces sube todos los paquetes a `node_modules`, la prohibición la hace cumplir ESLint (`no-restricted-imports` en api y mock-pay), no el `package.json`.
 
@@ -203,8 +205,8 @@ Un proyecto, un entorno `production`, deploy automático al mergear a `main`.
 
 | Servicio | Config file | Watch paths | Dominio público | Healthcheck |
 | --- | --- | --- | --- | --- |
-| tip-web | `/apps/tip-web/railway.json` | `/apps/tip-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/package-lock.json` | Sí | `/health` |
-| backoffice-web | `/apps/backoffice-web/railway.json` | `/apps/backoffice-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/package-lock.json` | Sí | `/health` |
+| tip-web | `/apps/tip-web/railway.json` | `/apps/tip-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package-lock.json` | Sí | `/health` |
+| backoffice-web | `/apps/backoffice-web/railway.json` | `/apps/backoffice-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package-lock.json` | Sí | `/health` |
 | bff | `/apps/bff/railway.json` | `/apps/bff/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/package-lock.json` | Sí | `/health` |
 | api | `/apps/api/railway.json` | `/apps/api/**`, `/packages/config/**`, `/package-lock.json` | **No** | `/health` |
 | mock-pay | `/apps/mock-pay/railway.json` | `/apps/mock-pay/**`, `/packages/config/**`, `/package-lock.json` | Sí | `/health` |

@@ -117,13 +117,13 @@ El frontend redirige a `checkoutUrl`. Errores: 400, 404 `STAFF_NOT_FOUND`, 409 `
   "status": "approved",
   "amountCents": 200000,
   "currency": "ARS",
-  "staff": { "displayName": "Ana Pérez" },
+  "staff": { "displayName": "Ana Pérez", "publicCode": "7KQ2M9XH4P" },
   "restaurant": { "name": "Bar Central" },
   "paidAt": "2026-12-07T15:04:05.000Z"
 }
 ```
 
-- `status`: `pending` | `approved` | `rejected` | `expired`. `paidAt` es `null` salvo en `approved`. No incluye `message` ni `payerName`.
+- `status`: `pending` | `approved` | `rejected` | `expired`. `paidAt` es `null` salvo en `approved`. No incluye `message` ni `payerName`. `staff.publicCode` permite volver a `/t/{publicCode}` para intentar de nuevo; no es secreto, va impreso en el QR.
 - 404 `TIP_NOT_FOUND`. La pantalla de resultado consulta cada 2 s mientras el estado sea `pending`.
 
 ## backoffice-web
