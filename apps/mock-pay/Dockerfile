@@ -33,6 +33,7 @@ WORKDIR /repo
 COPY --from=prod-deps /repo/node_modules node_modules
 COPY apps/mock-pay/package.json apps/mock-pay/
 COPY --from=build /repo/apps/mock-pay/dist apps/mock-pay/dist
+COPY --from=build /repo/apps/mock-pay/drizzle apps/mock-pay/drizzle
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=15s --retries=3 \
