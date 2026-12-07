@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build:contract": "npm run build -w @propina/bff-contract",
+    "predev": "npm run build:contract",
     "pretypecheck": "npm run build:contract",
     "pretest": "npm run build:contract",
     "prebuild": "npm run build:contract",
