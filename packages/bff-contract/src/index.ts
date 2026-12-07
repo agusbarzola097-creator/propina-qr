@@ -1,11 +1,7 @@
-import { z } from 'zod';
-
-export const errorEnvelopeSchema = z.object({
-  error: z.object({
-    code: z.string(),
-    message: z.string(),
-    details: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
-  }),
-});
-
-export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;
+export * from './common.js';
+export * from './error.js';
+export * from './tip.js';
+export * from './admin-auth.js';
+export * from './restaurants.js';
+export * from './staff.js';
+export * from './admin-tips.js';
