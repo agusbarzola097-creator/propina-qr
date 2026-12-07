@@ -11,12 +11,17 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.0",
     "@propina/bff-contract": "*",
     "fastify": "^5.0.0",
+    "qrcode": "^1.5.4",
     "zod": "^4.0.0"
   },
   "devDependencies": {
     "@propina/config": "*",
+    "@types/qrcode": "^1.5.6",
     "tsx": "^4.0.0"
   }
 }
