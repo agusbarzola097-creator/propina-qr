@@ -37,7 +37,7 @@ export const frontendConfig = (files, rootDir) =>
     { languageOptions: { globals: globals.browser }, settings: { next: { rootDir } } },
   ]);
 
-// ADR 0001: npm hoists every workspace into node_modules, so only lint keeps api and
+// npm hoists every workspace into node_modules, so only lint keeps api and
 // mock-pay from reaching the BFF contract.
 export const noBffContract = (files) =>
   scoped(files, [
