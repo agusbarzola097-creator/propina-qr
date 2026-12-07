@@ -28,6 +28,7 @@ Una sola forma para todo error:
 | 401 | `INVALID_CREDENTIALS` | Login con email inexistente o contraseña incorrecta (indistinguibles). |
 | 404 | `STAFF_NOT_FOUND`, `TIP_NOT_FOUND`, `RESTAURANT_NOT_FOUND`, `NOT_FOUND` | El recurso no existe. `STAFF_NOT_FOUND` en `/tip/*` también cubre personal inactivo. |
 | 409 | `TIP_NOT_PAYABLE` | Se reintentó crear una propina con una clave cuya propina ya no está `pending` y no tiene checkout. |
+| 413 | `PAYLOAD_TOO_LARGE` | Cualquier ruta: el cuerpo supera el límite (16 KB; 64 KB en el webhook). |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Mutación sin `application/json`. |
 | 422 | `AMOUNT_OUT_OF_RANGE` | Monto fuera de `amount.minCents`..`amount.maxCents`. |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | Misma `Idempotency-Key` con otro cuerpo. |
