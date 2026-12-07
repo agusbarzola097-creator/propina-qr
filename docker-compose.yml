@@ -73,6 +73,9 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:?run npm run env:local first}
       CORS_ORIGINS: http://localhost:3000,http://localhost:3001
       TIP_WEB_PUBLIC_URL: http://localhost:3000
+      # Served over plain http on localhost with nothing in front of the published port.
+      COOKIE_SECURE: 'false'
+      TRUST_PROXY_HOPS: '0'
     ports:
       - '8080:8080'
 
