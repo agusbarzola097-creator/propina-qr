@@ -1,0 +1,98 @@
+# Local stack: `npm run env:local && docker compose up --build`.
+# Every service listens on 8080 inside the network; the host ports are in the architecture doc.
+# Secrets come from .env (npm run env:local); everything else is local, non-secret configuration.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      PORT: '8080'
+      NODE_ENV: development
+      LOG_LEVEL: info
+      DATABASE_URL: postgres://propina:propina@postgres:5432/propina
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?run npm run env:local first}
+      MOCKPAY_API_URL: http://mock-pay:8080
+      MOCKPAY_API_KEY: ${MOCKPAY_API_KEY:?run npm run env:local first}
+      MOCKPAY_WEBHOOK_SECRET: ${MOCKPAY_WEBHOOK_SECRET:?run npm run env:local first}
+      WEBHOOK_NOTIFICATION_URL: http://bff:8080/webhooks/mock-pay
+      TIP_WEB_PUBLIC_URL: http://localhost:3000
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?run npm run env:local first}
+    ports:
+      - '8081:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mock-pay:
+    build:
+      context: .
+      dockerfile: apps/mock-pay/Dockerfile
+    environment:
+      PORT: '8080'
+      NODE_ENV: development
+      LOG_LEVEL: info
+      DATABASE_URL: postgres://mockpay:mockpay@postgres:5432/mockpay
+      MOCKPAY_API_KEY: ${MOCKPAY_API_KEY:?run npm run env:local first}
+      MOCKPAY_WEBHOOK_SECRET: ${MOCKPAY_WEBHOOK_SECRET:?run npm run env:local first}
+      MOCKPAY_PUBLIC_URL: http://localhost:8082
+      MOCKPAY_PANEL_PASSWORD: ${MOCKPAY_PANEL_PASSWORD:-}
+    ports:
+      - '8082:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  bff:
+    build:
+      context: .
+      dockerfile: apps/bff/Dockerfile
+    environment:
+      PORT: '8080'
+      NODE_ENV: development
+      LOG_LEVEL: info
+      API_INTERNAL_URL: http://api:8080
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?run npm run env:local first}
+      SESSION_SECRET: ${SESSION_SECRET:?run npm run env:local first}
+      CORS_ORIGINS: http://localhost:3000,http://localhost:3001
+      TIP_WEB_PUBLIC_URL: http://localhost:3000
+    ports:
+      - '8080:8080'
+
+  tip-web:
+    build:
+      context: .
+      dockerfile: apps/tip-web/Dockerfile
+    environment:
+      BFF_INTERNAL_URL: http://bff:8080
+    ports:
+      - '3000:8080'
+
+  backoffice-web:
+    build:
+      context: .
+      dockerfile: apps/backoffice-web/Dockerfile
+    environment:
+      BFF_INTERNAL_URL: http://bff:8080
+    ports:
+      - '3001:8080'
+
+volumes:
+  postgres-data:
