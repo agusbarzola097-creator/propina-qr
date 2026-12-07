@@ -27,6 +27,16 @@ const CORS_EXPOSED_HEADERS = ['Retry-After', 'Content-Disposition'];
 const MS_PER_SECOND = 1000;
 // mock-pay calls the webhook server to server: no CORS (docs/contracts/bff-api.md).
 const WEBHOOK_PATH_PREFIX = '/webhooks/';
+
+// The router decodes the path, so /%77ebhooks/mock-pay reaches the webhook and must match here too.
+function decodedPath(url: string): string {
+  const path = url.split('?')[0] ?? url;
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
 // Every body in the contract is a few hundred bytes; the webhook sets its own, larger limit.
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -62,7 +72,9 @@ export function buildApp(config: AppConfig, logStream?: Writable): FastifyInstan
   app.register(cors, {
     delegator: (request, callback) =>
       callback(null, {
-        origin: request.url.startsWith(WEBHOOK_PATH_PREFIX) ? false : [...config.corsOrigins],
+        origin: decodedPath(request.url).startsWith(WEBHOOK_PATH_PREFIX)
+          ? false
+          : [...config.corsOrigins],
         methods: CORS_METHODS,
         exposedHeaders: CORS_EXPOSED_HEADERS,
       }),

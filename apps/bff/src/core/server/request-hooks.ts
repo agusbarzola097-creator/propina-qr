@@ -8,6 +8,8 @@ export function registerRequestHooks(app: FastifyInstance): void {
     requestContext.run({ requestId: request.id }, done);
   });
   app.addHook('onSend', async (request, reply) => {
-    if (request.url.startsWith(ADMIN_PREFIX)) reply.header('cache-control', 'no-store');
+    // The matched route, not the raw URL: the router decodes %61dmin into /admin.
+    if (request.routeOptions.url?.startsWith(ADMIN_PREFIX))
+      reply.header('cache-control', 'no-store');
   });
 }

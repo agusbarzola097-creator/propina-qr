@@ -239,6 +239,14 @@ describe('session on /admin/*', () => {
   });
 });
 
+describe('Cache-Control on /admin', () => {
+  it('is no-store for a percent-encoded admin path too', async () => {
+    const response = await t.app.inject({ method: 'GET', url: '/%61dmin/me' });
+    expect(response.statusCode).toBe(401);
+    expect(response.headers['cache-control']).toBe('no-store');
+  });
+});
+
 describe('POST /admin/logout', () => {
   it('expires the cookie, with or without a session', async () => {
     const response = await t.app.inject({ method: 'POST', url: '/admin/logout' });

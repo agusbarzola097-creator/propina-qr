@@ -148,4 +148,16 @@ describe('POST /webhooks/mock-pay', () => {
     });
     expect(preflight.headers['access-control-allow-origin']).toBeUndefined();
   });
+
+  it('keeps CORS off for a percent-encoded path to the webhook', async () => {
+    const preflight = await t.app.inject({
+      method: 'OPTIONS',
+      url: '/%77ebhooks/mock-pay',
+      headers: {
+        origin: 'https://tip.example.test',
+        'access-control-request-method': 'POST',
+      },
+    });
+    expect(preflight.headers['access-control-allow-origin']).toBeUndefined();
+  });
 });
