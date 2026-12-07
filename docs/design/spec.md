@@ -4,7 +4,7 @@ Qué muestra cada pantalla de tip-web, backoffice-web y mock-pay, en qué estado
 
 ## Resumen
 
-- **tip-web** es una sola pantalla antes del checkout: quién recibe la propina arriba, cuatro chips de monto (tres sugeridos y "Otro monto"), mensaje y nombre opcionales, y un botón "Pagar propina · $2.000" fijo al pie de la ventana. Con el checkout de mock-pay son dos pantallas, lo que pide el desafío. La pantalla de resultado tiene un estado por cada `status` y uno para "sigue procesando" a los 90 s.
+- **tip-web** es una sola pantalla antes del checkout: quién recibe la propina arriba, el monto como un número grande que se escribe (arranca en $0, nada elegido) con tres sugeridos debajo que lo llenan, mensaje y nombre opcionales, y un botón "Pagar propina · $2.000" fijo al pie de la ventana. Con el checkout de mock-pay son dos pantallas, lo que pide el desafío. La pantalla de resultado tiene un estado por cada `status` y uno para "sigue procesando" a los 90 s.
 - **backoffice-web** tiene cuatro destinos, **Resumen**, **Propinas**, **Personal** y **Locales**: barra inferior en el celular y en la tablet, barra lateral desde 1024 px. Cada persona tiene una ficha (`/personal/{id}`) con su QR y la descarga; editar y desactivar salen de ahí.
 - **mock-pay** se ve como otra empresa (índigo, "MockPay", aviso de entorno de prueba) para que el salto al checkout se entienda como "ahora pago en otro lado".
 - **Lo menos seguro**: el resumen muestra las filas en $0 atenuadas en vez de ocultarlas tras un interruptor (la recomendación del arquitecto); y "Intentar de nuevo" en el resultado necesita el `publicCode`, que el contrato hoy no devuelve (ver Abierto).
@@ -47,7 +47,8 @@ Cada frontend las tiene en `src/shared/ui/` con este mismo comportamiento; las f
 | `Alert` | ambos | Tonos `danger` (`bg-danger-tint text-danger-ink`, ícono de alerta) y `neutral` (`bg-sunken text-ink`, ícono de info). `rounded-control p-4 text-sm`, acción opcional a la derecha. `role="alert"` en `danger`, `role="status"` en `neutral`. |
 | `StateMessage` | ambos | Pantalla o bloque centrado: ícono en círculo de 64px, título `text-xl font-semibold` (2xl en pantalla completa), texto `text-base text-ink-muted max-w-xs`, acción opcional. Para vacíos, "no disponible" y errores de carga. Tonos del círculo: `neutral` `bg-sunken text-ink-muted`, `success` `bg-success-tint text-success`, `danger` `bg-danger-tint text-danger`. |
 | `BrandMark` | ambos | Cuadrado de 24px `rounded-badge bg-brand` con un glifo QR en `ink`, más "Propina QR" `text-sm font-semibold`. |
-| `AmountChip` + `AmountChipGroup` | tip-web | Grupo `role="radiogroup"` con flechas y tabindex itinerante, grilla `grid-cols-2 gap-3`. Chip `h-control-lg rounded-control border border-control bg-surface text-lg font-semibold tabular-nums`; `hover:border-ink`; elegido `border-ink ring-1 ring-inset ring-ink bg-brand-tint` con un punto ámbar de 8px arriba a la derecha; `aria-checked`. |
+| `AmountInput` | tip-web | El monto es un `<input type="text" inputmode="numeric" autocomplete="off">` con label visible: el título de la sección es su `<label for>` (dentro de un `h2`, así sirve de título y de nombre accesible). `aria-describedby` apunta a la ayuda o al error. Clases: `h-amount-h w-full supports-[field-sizing:content]:w-auto field-sizing-content min-w-amount-w max-w-full px-4 bg-transparent border-0 border-b-2 border-control text-center text-amount-lg tabular-nums text-ink placeholder:text-control`; `hover:border-ink`; foco `focus-visible:border-ink focus-visible:outline-none` (el subrayado en tinta más el cursor son el indicador: 4,6:1 contra el subrayado sin foco); error `border-danger` + `aria-invalid="true"`. Vacío muestra el placeholder "$0". Crece con lo escrito desde 220px (`field-sizing: content`); donde el navegador no lo soporta ocupa el ancho de la columna. El valor se ve siempre formateado (`$3.500`): se descartan los no dígitos, se agrupa con puntos y el cursor queda al final; acepta tantos dígitos como el máximo más uno, para que el error del máximo se pueda ver. Al enfocarlo con un valor puesto se selecciona todo, así escribir reemplaza en vez de sumar dígitos. `readOnly` al enviar. |
+| `AmountPill` + grupo | tip-web | `<div role="group" aria-label="Montos sugeridos">` en `grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-2 w-full mt-2`: tres en una fila a 390, y con texto grande pasan a dos filas en vez de recortarse. Cada pill es un `<button type="button" aria-pressed>`, no un radio: es un atajo que llena el número, y con un monto escrito ninguna está elegida. `h-control rounded-full border border-control bg-surface px-3 text-base font-semibold tabular-nums text-ink`; `hover:border-ink`; `focus-visible:outline-2 outline-offset-2 outline-ink`; marcada `bg-brand-tint border-ink ring-1 ring-inset ring-ink` + `aria-pressed="true"`. Al enviar: `aria-disabled="true"`, ignora toques, sin hover (el formulario entero queda al 70%). Una pill está marcada cuando el valor del número es igual al suyo: se calcula, no se guarda aparte. |
 | `ActionBar` | tip-web | Pie fijo en el celular: `sticky bottom-0 bg-surface shadow-bar px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]`. Desde `md` sigue fijo al pie de la ventana, dentro de la tarjeta (`-mx-6 -mb-6 px-6 pb-5 rounded-b-card`): en 1280 × 800 el formulario completo no entra y el botón tiene que verse sin desplazar. |
 | `AppShell` | backoffice | `TopBar` (56px, `BrandMark` + "Salir") y `TabBar` (`h-tabbar`, 4 destinos) por debajo de `lg`; `Sidebar` (`w-sidebar`) desde `lg`. Ver Backoffice, Navegación. |
 | `PageHeader` | backoffice | `h1` + acción principal a la derecha; en el celular la acción queda a la derecha con texto corto ("Agregar"). |
@@ -66,30 +67,38 @@ Cada frontend las tiene en `src/shared/ui/` con este mismo comportamiento; las f
 
 Fondo `bg-surface` en el celular; desde `md`, `bg-canvas` con el contenido en una tarjeta `max-w-form mx-auto bg-surface rounded-card shadow-card p-6` centrada, con `BrandMark` arriba. 768 y 1280 son la misma composición: la tarjeta centrada (en 1280 con más aire, `py-16`). En el celular, `BrandMark` va centrado en una fila de 48px.
 
-### `/t/{codigo}` (T1 a T9)
+### `/t/{codigo}` (T1 a T11)
 
-Orden: `BrandMark` → `Avatar` 72 (96 desde `md`) centrado → nombre `text-2xl font-semibold` → "en {restaurant.name}" `text-base text-ink-muted` → título de sección → chips → (campo de otro monto) → mensaje → nombre → `ActionBar`. Nombre y local hacen corte de línea normal (sin truncar) y se centran; un nombre de 80 caracteres ocupa hasta tres líneas (T3).
+El selector de monto se eligió entre tres opciones dibujadas (monto a la vista, barra de tres sugeridos, ajustar con − / +): quedó "monto a la vista", que arranca en $0 sin nada elegido.
+
+Orden: `BrandMark` → `Avatar` 72 (96 desde `md`) centrado → nombre `text-2xl font-semibold` → "en {restaurant.name}" `text-base text-ink-muted` → sección del monto, centrada en el eje del encabezado (`flex flex-col items-center gap-2`: título `mb-1`, número, ayuda, pills) → mensaje → nombre → `ActionBar`. Mensaje y nombre siguen alineados a la izquierda. Nombre y local hacen corte de línea normal (sin truncar) y se centran; un nombre de 80 caracteres ocupa hasta tres líneas (T3).
 
 | Elemento | Texto exacto | Comportamiento |
 | --- | --- | --- |
-| Título de sección | ¿Cuánto querés dejar? | `text-lg font-semibold`, es el `aria-labelledby` del radiogroup. |
-| Chips | $1.000 · $2.000 · $5.000 · Otro monto | Salen de `amount.suggestedCents`. Ninguno elegido al cargar. |
-| Campo de otro monto | Label "Monto", prefijo "$", ayuda "Entre $100 y $100.000" | Aparece al elegir "Otro monto" y recibe el foco. `inputmode="numeric"`, solo dígitos, se formatea con puntos mientras se escribe (`2.500`). Límites desde `amount.minCents`/`maxCents`. Elegir un chip sugerido lo oculta y lo vacía. |
-| Error de monto | "El máximo es $100.000." / "El mínimo es $100." | Por encima del máximo, al instante; por debajo del mínimo, al salir del campo o al tocar Pagar (para que "5" camino a "500" no marque error). |
+| Título de sección | ¿Cuánto querés dejar? | `text-lg font-semibold text-center`; es el `<label>` del número, dentro de un `h2`. |
+| Monto | Placeholder "$0", ayuda "Entre $100 y $100.000" | `AmountInput`. Arranca vacío (se ve "$0" atenuado) y sin sugerencia elegida. Tocarlo abre el teclado numérico, que tapa el botón hasta cerrarlo, igual que mensaje y nombre. Ayuda centrada debajo (`text-sm text-ink-subtle`). Límites desde `amount.minCents`/`maxCents`. |
+| Sugeridos | $1.000 · $2.000 · $5.000 | `AmountPill`, uno por valor de `amount.suggestedCents` (si viene vacío, la fila no se muestra). Tocar una pill reemplaza el número por su valor, borra el error y deja el foco en la pill. Tocar la pill ya marcada no cambia nada. |
+| Pill marcada | — | Regla (T11): está marcada la pill cuyo valor es igual al del número, también si se escribió a mano; escribir otro valor la desmarca (T10). |
+| Error de monto | "El máximo es $100.000." / "El mínimo es $100." | Reemplaza la ayuda, con ícono de alerta 16px en `text-danger-ink`. Por encima del máximo, al instante; por debajo del mínimo, al salir del número o al tocar Pagar (para que "5" camino a "500" no marque error). Se borra al corregir el valor o al tocar una pill. |
 | Mensaje | Label "Mensaje (opcional)", contador "0/140" | `TextArea` de 3 filas, `maxLength=140`. |
 | Nombre | Label "Tu nombre (opcional)" | `maxLength=60`, `autocomplete="given-name"`. |
-| Botón | Pagar propina · $2.000 | `Button primary lg fullWidth`. Sin monto válido: "Pagar propina", `aria-disabled`; tocarlo lleva el foco al grupo de chips (o al campo con error). |
+| Botón | Pagar propina · $2.000 | `Button primary lg fullWidth`. Sin monto válido: "Pagar propina", `aria-disabled`; tocarlo lleva el foco al número (si está bajo el mínimo, primero muestra ese error; vacío, sin error). |
 | Nota bajo el botón | Vas a pagar en MockPay. | `text-sm text-ink-subtle text-center mt-2`. Anticipa el cambio de marca. |
+
+**A 390, 768 y 1280.** 390 es la base: la sección del monto ocupa la columna de 350px; el número mide 72px de alto y al menos 220px de ancho y crece con lo escrito ("$100.000" mide unos 250px), y las tres pills de 48px reparten el ancho. 768 y 1280 son la misma columna dentro de la tarjeta de 440px (392px útiles), sin otros cambios; el hover de las pills solo existe con puntero. Con texto grande (200%) las pills pasan a dos filas por su `minmax(5rem, …)`, y si el número no entra en el ancho, el input desplaza su contenido como cualquier campo; el monto completo se sigue leyendo en el botón.
 
 **Estados**
 
 | Estado | Artboard | Qué se ve |
 | --- | --- | --- |
-| Cargando | T4 | Skeleton `bg-sunken animate-pulse`: círculo de 72, dos barras (60% y 40%), cuatro chips. Sin texto. |
-| Cargada, con foto | T1 (390 y 1280) | Como arriba, botón deshabilitado. |
-| Monto elegido, sin foto | T2 | Avatar con iniciales; "$2.000" elegido; mensaje y nombre completos; botón activo. |
-| Otro monto con error, nombre largo | T3 | Campo en error "El máximo es $100.000."; botón deshabilitado. |
-| Enviando | T5 | Botón `pending`: spinner + "Preparando el pago…"; chips y campos `readOnly`. Se queda así hasta que el navegador sale al checkout. |
+| Cargando | T4 | Skeleton `bg-sunken animate-pulse`: círculo de 72, dos barras (60% y 40%); centrados, la barra del título, un bloque de 220 × 72 y tres pills `rounded-full` de 48px; después la etiqueta y el área del mensaje. Sin texto. |
+| Cargada, con foto | T1 (390) | El número en "$0" atenuado, ninguna pill marcada, botón deshabilitado. |
+| Sugerencia elegida, en escritorio | T1 (1280) | La misma columna en la tarjeta: "$2.000" marcada, hover sobre "$5.000" (`border-ink`). |
+| Monto elegido, sin foto | T2 | Avatar con iniciales; pill "$2.000" marcada y "$2.000" en el número; mensaje y nombre completos; botón activo. |
+| Otro monto escrito | T10 | Número con foco (subrayado `ink` + cursor) en "$3.500"; ninguna pill marcada; botón "Pagar propina · $3.500". |
+| Regla: escrito igual a un sugerido | T11 | Escribió 5000: el número dice "$5.000" y la pill "$5.000" se marca sola. |
+| Sobre el máximo, nombre largo | T3 | Número en "$150.000" con subrayado `danger` y "El máximo es $100.000." en lugar de la ayuda; ninguna pill marcada; botón deshabilitado. |
+| Enviando | T5 | Botón `pending`: spinner + "Preparando el pago…"; número, pills y campos de solo lectura, todo el formulario al 70%. Se queda así hasta que el navegador sale al checkout. |
 | Error al pagar | T6 | `Alert danger` dentro del `ActionBar`, sobre el botón (ver tabla de errores). Botón activo otra vez. |
 | No disponible | T7 (390 y 1280) | `StateMessage neutral` con ícono QR: **"Este QR no está disponible"** / "Pedí ayuda al personal del local." Sin botón, sin formulario. Para 404 `STAFF_NOT_FOUND` (código inexistente, inválido o persona inactiva) al cargar o al pagar. |
 | Error de carga | T8 | `StateMessage neutral` con ícono sin conexión: **"No pudimos cargar la página"** / "Revisá tu conexión y probá de nuevo." + `Button primary` "Reintentar". |
@@ -101,7 +110,7 @@ Orden: `BrandMark` → `Avatar` 72 (96 desde `md`) centrado → nombre `text-2xl
 | --- | --- | --- |
 | Red caída, 502 `PAYMENT_PROVIDER_UNAVAILABLE` o `UPSTREAM_UNAVAILABLE`, 500 | No pudimos conectar con el medio de pago. Probá de nuevo en un momento. | Se reintenta con la misma `Idempotency-Key` (los valores no cambiaron). |
 | 429 `RATE_LIMITED` | Hiciste muchos intentos seguidos. Esperá un minuto y probá de nuevo. | — |
-| 422 `AMOUNT_OUT_OF_RANGE` | (en el campo) El monto tiene que estar entre $100 y $100.000. | Si el monto venía de un chip, va al `Alert`. |
+| 422 `AMOUNT_OUT_OF_RANGE` | (bajo el número, en lugar de la ayuda) El monto tiene que estar entre $100 y $100.000. | También si el monto vino de una pill: es el mismo campo. El foco va al número. |
 | 409 `TIP_NOT_PAYABLE`, 422 `IDEMPOTENCY_KEY_REUSED`, 400 | No pudimos iniciar el pago. Probá de nuevo. | Se genera una clave nueva. |
 | 404 `STAFF_NOT_FOUND` | — | Cambia a "No disponible" (T7). |
 
@@ -203,12 +212,13 @@ Título "MockPay · Panel", los modos activos como pastillas ("Webhook duplicado
 
 ## Accesibilidad
 
-- Áreas táctiles: botones 48–56px, chips 56px, filas 64px, pestañas 64px; ningún objetivo por debajo de 40px (los `sm` solo en escritorio).
-- Foco visible en todo con `outline-ink` de 2px y 2px de separación; en el botón primario la separación blanca lo despega del fondo tinta.
-- Orden de foco en `/t`: chips → monto → mensaje → nombre → Pagar (el `ActionBar` va al final del DOM). En el resultado, el foco va al título cuando cambia el estado.
+- Áreas táctiles: botones 48–56px, número del monto 72px de alto, pills de monto 48px, filas 64px, pestañas 64px; ningún objetivo por debajo de 40px (los `sm` solo en escritorio).
+- Foco visible en todo con `outline-ink` de 2px y 2px de separación; en el botón primario la separación blanca lo despega del fondo tinta. La excepción es el número del monto: su foco es el subrayado de 2px que pasa de `control` a `ink`, más el cursor.
+- Orden de foco en `/t`: número del monto → $1.000 → $2.000 → $5.000 → mensaje → nombre → Pagar (el `ActionBar` va al final del DOM). Las pills son botones sueltos con Tab, no un grupo de flechas. En el resultado, el foco va al título cuando cambia el estado.
+- Lector de pantalla en `/t`: el número se anuncia como "¿Cuánto querés dejar?, editar texto" con la ayuda o el error como descripción; cada pill, como "$2.000, botón de alternancia, presionado / no presionado" dentro de "Montos sugeridos".
 - Estados que cambian solos (sondeo, contador de 429) se anuncian con `aria-live="polite"`; los errores con `role="alert"`.
 - Semántica: un `h1` por pantalla (nombre de la persona en `/t`, título del estado en el resultado, título de página en el backoffice); navegación en `<nav aria-label="Principal">` con `aria-current="page"`; tablas con `<th scope="col">`.
-- Contrastes en `tokens.md`. El ámbar no lleva información solo: el chip elegido también cambia de borde y tiene `aria-checked`.
+- Contrastes en `tokens.md`. El fondo ámbar claro no lleva información solo: la pill marcada también pasa a borde de 2px en tinta y tiene `aria-pressed="true"`. El "$0" vacío del número va en `control` (3,7:1), válido para texto grande.
 - `prefers-reduced-motion`: sin giro ni pulso; los skeleton quedan quietos.
 
 ## Resuelto
