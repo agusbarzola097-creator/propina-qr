@@ -12,13 +12,11 @@ export type SerializedError = {
 // (an Idempotency-Key, a person's name in a description) that must not reach the logs.
 const PARAMS_MARKER = '\nparams:';
 
+// Drizzle puts the parameters last, so everything from the marker on goes: a parameter with a
+// newline in it spans several lines.
 const withoutParams = (text: string): string => {
   const at = text.indexOf(PARAMS_MARKER);
-  if (at === -1) return text;
-  const rest = text.slice(at + PARAMS_MARKER.length);
-  const nextLine = rest.indexOf('\n');
-  // The parameters are the one line after the marker; anything after it is kept.
-  return text.slice(0, at) + (nextLine === -1 ? '' : rest.slice(nextLine));
+  return at === -1 ? text : text.slice(0, at);
 };
 
 const driverCodeOf = (error: Error): string | undefined => {

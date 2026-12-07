@@ -26,6 +26,19 @@ describe('serializeError', () => {
     expect(logged).toContain('"type":"Error"');
   });
 
+  it('drops every parameter when one of them spans several lines', () => {
+    const error = new DrizzleQueryError(
+      'insert into "payments" values ($1, $2, $3)',
+      ['key-secret-123', 'Propina para\nAna Pérez', 'ref-secret'],
+      new Error('timeout'),
+    );
+    const logged = JSON.stringify(serializeError(error));
+
+    expect(logged).toContain('insert into');
+    expect(logged).not.toContain('Ana Pérez');
+    expect(logged).not.toContain('ref-secret');
+  });
+
   it('serializes the members of an aggregate error the same way', () => {
     const aggregate = new AggregateError(
       [queryError()],
