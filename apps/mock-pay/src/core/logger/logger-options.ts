@@ -1,4 +1,5 @@
 import type { AppConfig } from '../config/config.js';
+import { serializeError } from './serialize-error.js';
 
 const REDACTED_HEADERS = [
   'authorization',
@@ -12,6 +13,7 @@ const REDACTED_HEADERS = [
 export function buildLoggerOptions(config: Pick<AppConfig, 'logLevel'>) {
   return {
     level: config.logLevel,
+    serializers: { err: serializeError },
     redact: {
       paths: [
         ...REDACTED_HEADERS.flatMap((header) => [
