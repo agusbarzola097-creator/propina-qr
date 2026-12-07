@@ -5,6 +5,7 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY packages/config/package.json packages/config/
 COPY packages/bff-contract/package.json packages/bff-contract/
+COPY packages/design-tokens/package.json packages/design-tokens/
 COPY apps/tip-web/package.json apps/tip-web/
 COPY apps/backoffice-web/package.json apps/backoffice-web/
 COPY apps/bff/package.json apps/bff/

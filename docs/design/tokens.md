@@ -6,7 +6,7 @@ Las pantallas que los usan están en `spec.md`; cómo se ven, en `artboards.html
 
 ## Dónde viven
 
-Propuesta: un paquete solo de CSS, `packages/design-tokens/theme.css`, que cada frontend importa desde su `globals.css`:
+Un paquete solo de CSS, `packages/design-tokens/theme.css`, que cada frontend importa desde su `globals.css`:
 
 ```css
 @import "tailwindcss";

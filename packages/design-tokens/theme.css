@@ -1,0 +1,72 @@
+/* Valores y porqué: docs/design/tokens.md. Los componentes usan solo estas utilidades. */
+@theme {
+  /* Se borra la paleta por defecto: ningún componente usa bg-gray-100 ni text-red-600. */
+  --color-*: initial;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Superficies */
+  --color-canvas: #f7f5f2; /* fondo de página (backoffice, tip-web desde md) */
+  --color-surface: #ffffff; /* tarjetas, inputs, fondo de tip-web en el celular */
+  --color-sunken: #efebe6; /* skeleton, encabezado de tabla, hover de filas */
+  --color-white: #ffffff;
+
+  /* Texto y tinta */
+  --color-ink: #1f1b16; /* texto principal y botón primario */
+  --color-ink-hover: #3a342d; /* hover del botón primario */
+  --color-ink-muted: #5c554d; /* texto secundario */
+  --color-ink-subtle: #756c62; /* metadatos, contadores, filas en $0 */
+
+  /* Bordes */
+  --color-line: #e6e1da; /* divisores, borde de tarjeta (decorativo) */
+  --color-control: #8c8379; /* borde de input, pill de monto y botón secundario (3,7:1) */
+
+  /* Marca */
+  --color-brand: #e8a33d; /* ámbar: marca; nunca texto */
+  --color-brand-tint: #fdf1de; /* fondo de la pill de monto marcada, iniciales del avatar */
+  --color-brand-ink: #7a4b0b; /* texto sobre brand-tint */
+
+  /* Estados */
+  --color-success: #1e7a4c;
+  --color-success-ink: #17613c;
+  --color-success-tint: #e6f4ec;
+  --color-danger: #b4321f;
+  --color-danger-hover: #962817;
+  --color-danger-ink: #9a2a1a;
+  --color-danger-tint: #fcedea;
+  --color-disabled: #e6e1da;
+  --color-disabled-ink: #8c8379;
+
+  /* Tipografía: la escala por defecto de Tailwind (xs 12/16 · sm 14/20 · base 16/24 · lg 18/28
+     · xl 20/28 · 2xl 24/32 · 3xl 30/36) más dos tamaños para montos. */
+  --text-amount: 2.5rem;
+  --text-amount--line-height: 1.1;
+  --text-amount--letter-spacing: -0.02em;
+  --text-amount--font-weight: 700;
+  --text-amount-lg: 3.5rem; /* 56px: el monto que se escribe en /t */
+  --text-amount-lg--line-height: 1.1;
+  --text-amount-lg--letter-spacing: -0.02em;
+  --text-amount-lg--font-weight: 700;
+
+  /* Radios */
+  --radius-badge: 0.375rem; /* 6px: badges de estado */
+  --radius-control: 0.75rem; /* 12px: botones, inputs */
+  --radius-card: 1rem; /* 16px: tarjetas, tablas, diálogos */
+  --radius-sheet: 1.5rem; /* 24px: hoja inferior (filtros en el celular) */
+
+  /* Sombras */
+  --shadow-card: 0 1px 2px rgb(31 27 22 / 0.06), 0 4px 16px rgb(31 27 22 / 0.06);
+  --shadow-bar: 0 -1px 0 rgb(31 27 22 / 0.08), 0 -8px 24px rgb(31 27 22 / 0.06);
+  --shadow-sheet: 0 -8px 32px rgb(31 27 22 / 0.16);
+
+  /* Medidas con nombre (la base --spacing de 4px queda igual) */
+  --spacing-control: 3rem; /* 48px: alto de input, botón md y pill de monto */
+  --spacing-control-lg: 3.5rem; /* 56px: botón lg */
+  --spacing-amount-h: 4.5rem; /* 72px: alto del número de monto en /t */
+  --spacing-amount-w: 13.75rem; /* 220px: ancho mínimo del número de monto */
+  --spacing-tabbar: 4rem; /* 64px: barra inferior del backoffice */
+  --spacing-sidebar: 15rem; /* 240px: barra lateral del backoffice */
+  --container-form: 27.5rem; /* 440px: columna de tip-web, login y formularios */
+  --container-content: 70rem; /* 1120px: contenido del backoffice */
+}
