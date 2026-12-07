@@ -1,0 +1,26 @@
+{
+  "name": "@propina/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "tsconfig base, ESLint (flat) y Prettier compartidos",
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint-config-next": "^16.0.0",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "globals": "^17.0.0",
+    "typescript-eslint": "^8.0.0"
+  },
+  "exports": {
+    "./eslint": "./eslint.mjs",
+    "./prettier": "./prettier.mjs",
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./tsconfig.node.json": "./tsconfig.node.json",
+    "./tsconfig.next.json": "./tsconfig.next.json"
+  },
+  "files": [
+    "eslint.mjs",
+    "prettier.mjs",
+    "tsconfig.*.json"
+  ]
+}

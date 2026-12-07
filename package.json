@@ -1,0 +1,39 @@
+{
+  "name": "propina-qr",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "prepare": "node scripts/install-git-hooks.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build:contract": "npm run build -w @propina/bff-contract",
+    "predev": "npm run build:contract",
+    "pretypecheck": "npm run build:contract",
+    "pretest": "npm run build:contract",
+    "prebuild": "npm run build:contract",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "dev": "concurrently -k -n tip-web,backoffice-web,bff,api,mock-pay \"cross-env PORT=3000 npm run dev -w apps/tip-web\" \"cross-env PORT=3001 npm run dev -w apps/backoffice-web\" \"cross-env PORT=8080 npm run dev -w apps/bff\" \"cross-env PORT=8081 npm run dev -w apps/api\" \"cross-env PORT=8082 npm run dev -w apps/mock-pay\"",
+    "env:local": "node scripts/env-local.mjs"
+  },
+  "devDependencies": {
+    "@propina/config": "*",
+    "@types/node": "^24.0.0",
+    "concurrently": "^10.0.0",
+    "cross-env": "^10.0.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "~6.0.0",
+    "vite": "^8.0.0",
+    "vitest": "^5.0.0"
+  }
+}

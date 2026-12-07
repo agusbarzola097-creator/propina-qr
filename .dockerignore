@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.next
+**/*.tsbuildinfo
+**/coverage
+.git
+.github
+.githooks
+.env
+.env.*
+!.env.example
+docs
+**/*.test.ts
+**/*.test.tsx
+Dockerfile*
+docker-compose.yml
