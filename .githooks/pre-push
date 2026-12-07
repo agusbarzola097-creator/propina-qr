@@ -8,8 +8,8 @@
 # path is looked up beside this checkout, then beside the main worktree (for a worktree elsewhere).
 PRODUCER_DIR=""
 
-# Paths CI ignores (mirror the `paths` filter in .github/workflows/ci.yml); a push touching only
-# these skips the checks. CI_RUNS_ANYWAY re-includes paths under them that CI does run on.
+# Docs-only paths with nothing to lint or build locally; a push touching only
+# these skips the local checks (CI still runs). CI_RUNS_ANYWAY re-includes paths under them that tests read.
 CI_IGNORED='^(README\.md|AGENTS\.md|CLAUDE\.md)$|(^|/)feature_readme\.md$|^docs/'
 CI_RUNS_ANYWAY='^docs/contracts/'
 

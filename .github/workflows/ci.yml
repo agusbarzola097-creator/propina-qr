@@ -1,40 +1,20 @@
 name: CI
 
-# The fast tier of the two CI tiers in the Workflow section of AGENTS.md (juanagu/agent-config),
-# from that repo's templates/ci.yml: `checks` runs on every PR and push to main, `npm-audit` weekly.
-# There is no browser suite yet (Playwright arrives in issue #8, which adds the smoke step to
-# `checks` and the `e2e-full` and `report-full-tier` jobs from the template).
-#
-# Two things GitHub does that this file cannot change: a push the `paths` filter excludes
-# creates no run at all, so never make `checks` a required status check (a doc a test reads
-# must be re-included, `- 'docs/the-file.md'` after the negation); and a schedule is disabled
-# after 60 days without a commit on main, so after a quiet spell run `gh workflow enable ci.yml`.
+# `checks` is the fast tier, on every PR and every push to main; `npm-audit` runs weekly.
+# No `paths` filter on pull_request: a filtered-out PR creates no run, and `checks` is a
+# required status check, so a docs-only PR would wait on it forever.
+# A schedule is disabled after 60 days without a commit on main; after a quiet spell run
+# `gh workflow enable ci.yml`.
 on:
   push:
     branches: [main]
-    paths:
-      - '**'
-      - '!docs/**'
-      - 'docs/contracts/**'
-      - '!**/feature_readme.md'
-      - '!README.md'
-      - '!AGENTS.md'
-      - '!CLAUDE.md'
   pull_request:
-    paths:
-      - '**'
-      - '!docs/**'
-      - 'docs/contracts/**'
-      - '!**/feature_readme.md'
-      - '!README.md'
-      - '!AGENTS.md'
-      - '!CLAUDE.md'
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
 # The token is read-only for the jobs that run third-party code (`npm ci`, the
-# build, the browsers); only the report job gets more.
+# build); only the audit job gets more.
 permissions:
   contents: read
 
