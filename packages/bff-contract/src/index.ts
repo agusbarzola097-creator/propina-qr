@@ -5,3 +5,4 @@ export * from './admin-auth.js';
 export * from './restaurants.js';
 export * from './staff.js';
 export * from './admin-tips.js';
+export * from './forward.js';
