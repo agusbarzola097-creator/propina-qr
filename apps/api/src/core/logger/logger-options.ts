@@ -43,10 +43,22 @@ export function serializeError(error: unknown): SerializedError {
   return { type: 'NonError', message: String(error), stack: '' };
 }
 
+type LogMethod = (...args: unknown[]) => void;
+
+// pino copies a bare Error's message into `msg`, past the `err` serializer, so a call like
+// `log.error(error)` is rewritten to `log.error({ err: error }, message)`.
+function logMethod(this: unknown, args: unknown[], method: LogMethod): void {
+  const [first, ...rest] = args;
+  if (!(first instanceof Error)) return method.apply(this, args);
+  const message = typeof rest[0] === 'string' ? rest : ['error logged without a message'];
+  method.apply(this, [{ err: first }, ...message]);
+}
+
 export function buildLoggerOptions(config: Pick<AppConfig, 'logLevel'>) {
   return {
     level: config.logLevel,
     serializers: { err: serializeError },
+    hooks: { logMethod },
     redact: {
       paths: [
         ...REDACTED_HEADERS.flatMap((header) => [

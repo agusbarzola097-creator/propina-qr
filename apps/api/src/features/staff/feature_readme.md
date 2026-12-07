@@ -14,4 +14,4 @@ ABM de personal (`staff`, de la que esta feature es la única escritora), genera
 Ruta (esquema Zod) -> `StaffController` -> caso de uso -> `StaffRepository` (`PgStaffRepository`, que une `restaurants` solo para mostrar el nombre del local) y `RestaurantLookup` (existencia del local, 422 `RESTAURANT_NOT_FOUND`).
 
 - Alta: genera el código y reintenta si choca (`INSERT ... ON CONFLICT DO NOTHING`, hasta 5 veces). El código no cambia nunca.
-- `by-code`: código mal formado, inexistente o de una persona inactiva dan el mismo 404 `STAFF_NOT_FOUND`. Los límites de monto que devuelve viven en `domain/reference/tip-amount-limits.reference.ts`, y `GetStaffByCodeUseCase` los devuelve en su salida; pasan a `shared/` cuando `tips` valide el rango.
+- `by-code`: código mal formado, inexistente o de una persona inactiva dan el mismo 404 `STAFF_NOT_FOUND`. Los límites de monto que devuelve viven en `domain/tip-amount-limits.reference.ts`, y `GetStaffByCodeUseCase` los devuelve en su salida; pasan a `shared/` cuando `tips` valide el rango.

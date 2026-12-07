@@ -1,9 +1,10 @@
 import { DrizzleQueryError } from 'drizzle-orm';
+import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../../app.js';
 import { TEST_INTERNAL_TOKEN } from '../../app.test-support.js';
 import { createTestDatabase } from '../database/pglite-test-database.test-support.js';
-import { serializeError } from './logger-options.js';
+import { buildLoggerOptions, serializeError } from './logger-options.js';
 
 const EMAIL = 'admin@example.com';
 
@@ -59,5 +60,20 @@ describe('logging a failed query', () => {
     expect(errorLine).toBeDefined();
     expect(errorLine).toContain('"query"');
     expect(lines.join('')).not.toContain(EMAIL);
+  });
+  it('serializes a bare error passed without a message, keeping the params out of msg', () => {
+    const written: string[] = [];
+    const { log: logger } = Fastify({
+      logger: {
+        ...buildLoggerOptions({ logLevel: 'info' }),
+        stream: { write: (line: string) => void written.push(line) },
+      },
+    });
+    const error = new DrizzleQueryError('select 1 where email = $1', [EMAIL], new Error('down'));
+
+    logger.error(error);
+
+    expect(written.join('')).toContain('"query"');
+    expect(written.join('')).not.toContain(EMAIL);
   });
 });

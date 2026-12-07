@@ -22,7 +22,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
       .then(
         () => process.exit(0),
         (error: unknown) => {
-          app.log.error(error);
+          app.log.error({ err: error }, 'shutdown failed');
           process.exit(1);
         },
       );
@@ -40,6 +40,6 @@ try {
   app.log.info({ seeded }, 'database ready');
   await app.listen({ port: config.port, host: config.host });
 } catch (error) {
-  app.log.error(error);
+  app.log.error({ err: error }, 'startup failed');
   process.exit(1);
 }
