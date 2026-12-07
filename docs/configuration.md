@@ -1,0 +1,65 @@
+# Configuración
+
+Variables de entorno por servicio. Cada servicio las lee en `core/config` (en los frontends, en `shared/bff`) y no arranca si falta una obligatoria. En Railway se cargan en cada servicio; en local, los secretos vienen de `.env` (generado con `npm run env:local`) y el resto está en `docker-compose.yml`. Ningún valor real va a git: la columna Ejemplo muestra solo la forma.
+
+La columna Railway indica qué poner allí cuando es una variable de referencia; vacía significa un valor cargado a mano. "Secreto" marca lo que nunca se loguea ni se commitea.
+
+## Todos los servicios
+
+| Variable | Para qué | Ejemplo | Railway |
+| --- | --- | --- | --- |
+| `PORT` | Puerto en el que escucha. | `8080` | `8080` fijo, para que las referencias `${{<servicio>.PORT}}` sean estables |
+| `NODE_ENV` | `production` activa `Secure` en la cookie y apaga logs de desarrollo. | `production` | |
+| `LOG_LEVEL` | Nivel de pino (solo backends). | `info` | |
+
+## api
+
+| Variable | Para qué | Ejemplo | Railway |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | Base de la api. | `postgres://<usuario>:<clave>@<host>:5432/<base>` | `${{Postgres.DATABASE_URL}}` |
+| `INTERNAL_API_TOKEN` | Secreto. Token que el bff manda en `X-Internal-Token`. | `<32+ bytes aleatorios, base64url>` | `${{shared.INTERNAL_API_TOKEN}}` |
+| `MOCKPAY_API_URL` | Base de la API de mock-pay. | `https://<dominio-de-mock-pay>` | `https://${{mock-pay.RAILWAY_PUBLIC_DOMAIN}}` |
+| `MOCKPAY_API_KEY` | Secreto. `Authorization: Bearer` hacia mock-pay. | `<api key de mock-pay>` | `${{mock-pay.MOCKPAY_API_KEY}}` |
+| `MOCKPAY_WEBHOOK_SECRET` | Secreto. Verificación HMAC del webhook. | `<secreto de webhook de mock-pay>` | `${{mock-pay.MOCKPAY_WEBHOOK_SECRET}}` |
+| `WEBHOOK_NOTIFICATION_URL` | `notification_url` que se manda al crear el pago. | `https://<dominio-del-bff>/webhooks/mock-pay` | `https://${{bff.RAILWAY_PUBLIC_DOMAIN}}/webhooks/mock-pay` |
+| `TIP_WEB_PUBLIC_URL` | Base del `return_url` (`/resultado/{tipId}`). | `https://<dominio-de-tip-web>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}}` |
+| `RECONCILE_INTERVAL_SECONDS` | Frecuencia de la conciliación. | `60` | |
+| `RECONCILE_PENDING_AFTER_SECONDS` | Antigüedad desde la que se concilia un `pending`. | `900` | |
+| `SEED_ADMIN_EMAIL` | Email del admin que crea el seed si no hay ninguno. | `<email del admin de prueba>` | |
+| `SEED_ADMIN_PASSWORD` | Secreto. Su contraseña (se guarda solo el hash argon2id). | `<contraseña de prueba>` | |
+
+## bff
+
+| Variable | Para qué | Ejemplo | Railway |
+| --- | --- | --- | --- |
+| `API_INTERNAL_URL` | Base de la api por la red privada. | `http://<host-privado-de-api>:8080` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}` |
+| `INTERNAL_API_TOKEN` | Secreto. Se manda en `X-Internal-Token`. | `<32+ bytes aleatorios, base64url>` | `${{shared.INTERNAL_API_TOKEN}}` |
+| `SESSION_SECRET` | Secreto. Firma de la cookie de sesión. Admite dos valores separados por coma para rotar (firma con el primero). Cambiarlo cierra todas las sesiones. | `<32+ bytes aleatorios, base64url>` | |
+| `SESSION_TTL_SECONDS` | Vida de la sesión. | `28800` | |
+| `CORS_ORIGINS` | Orígenes permitidos, separados por coma. | `https://<dominio-de-tip-web>,https://<dominio-de-backoffice>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}},https://${{backoffice-web.RAILWAY_PUBLIC_DOMAIN}}` |
+| `TIP_WEB_PUBLIC_URL` | Base de la URL que codifica el QR y de `tipUrl`. | `https://<dominio-de-tip-web>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}}` |
+| `TRUST_PROXY_HOPS` | Saltos de proxy confiables para calcular la IP del cliente. | `1` | |
+
+## tip-web y backoffice-web
+
+| Variable | Para qué | Ejemplo | Railway |
+| --- | --- | --- | --- |
+| `BFF_INTERNAL_URL` | Base del bff por la red privada, para el proxy `/api/*` y las lecturas server-side. Se lee en tiempo de ejecución, no al compilar. | `http://<host-privado-del-bff>:8080` | `http://${{bff.RAILWAY_PRIVATE_DOMAIN}}:${{bff.PORT}}` |
+| `HOSTNAME` | Interfaz del servidor standalone de Next. | `0.0.0.0` | |
+
+## mock-pay
+
+| Variable | Para qué | Ejemplo | Railway |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | Base propia de mock-pay. | `postgres://<usuario>:<clave>@<host>:5432/<base>` | `${{Postgres-MockPay.DATABASE_URL}}` |
+| `MOCKPAY_API_KEY` | Secreto. API key que acepta `POST/GET /v1/payments`. | `<32+ bytes aleatorios, base64url>` | |
+| `MOCKPAY_WEBHOOK_SECRET` | Secreto. Clave del HMAC de los webhooks. | `<32+ bytes aleatorios, base64url>` | |
+| `MOCKPAY_PUBLIC_URL` | Base del `checkout_url`. | `https://<dominio-de-mock-pay>` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
+| `MOCKPAY_PAYMENT_TTL_SECONDS` | Vencimiento de un pago `pending`. | `900` | |
+| `MOCKPAY_WEBHOOK_DUPLICATE` | `true`: cada evento se envía dos veces. | `false` | |
+| `MOCKPAY_WEBHOOK_DELAY_SECONDS` | Demora del primer envío de cada evento; `30` es el modo demorado. | `0` | |
+| `MOCKPAY_PANEL_PASSWORD` | Secreto. Contraseña del panel (HTTP Basic, usuario `admin`); vacía deja el panel abierto. A confirmar, ver `contracts/mock-pay.md`. | `<contraseña del panel>` | |
+
+## Local
+
+En `docker-compose.yml` las URLs apuntan a los nombres de servicio de compose (`http://api:8080`, `http://bff:8080`, `http://mock-pay:8080`), salvo las que abre el navegador: `MOCKPAY_PUBLIC_URL=http://localhost:8082` y `TIP_WEB_PUBLIC_URL=http://localhost:3000`. `NODE_ENV` no es `production`, así que la cookie no lleva `Secure` y funciona en `http://localhost`.
