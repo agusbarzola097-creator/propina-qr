@@ -58,8 +58,13 @@ export class UpstreamClient {
     });
   }
 
+  /** Refuses a path the URL parser would rewrite (`..`, `%2E%2E`): the call must reach the route the caller built. */
   private url(path: string, query?: JsonCall['query']): string {
+    const base = new URL(this.options.baseUrl);
     const url = new URL(`${this.options.baseUrl}${path}`);
+    if (url.pathname !== `${base.pathname.replace(/\/+$/, '')}${path}`) {
+      throw new Error('Upstream path was rewritten by URL normalisation');
+    }
     for (const [key, value] of Object.entries(query ?? {})) {
       if (value !== undefined) url.searchParams.set(key, String(value));
     }

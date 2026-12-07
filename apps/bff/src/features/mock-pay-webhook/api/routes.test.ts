@@ -1,3 +1,4 @@
+import { Writable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { apiError } from '../../../testing/api-fixtures.js';
 import { startTestApp, type TestApp } from '../../../testing/test-app.js';
@@ -114,5 +115,37 @@ describe('POST /webhooks/mock-pay', () => {
       payload: { email: 'a@b.c', password: 'x' },
     });
     expect(response.statusCode).toBe(401);
+  });
+
+  it('logs an error, and still relays the answer, when the api rejects the internal token', async () => {
+    const lines: string[] = [];
+    await t.close();
+    t = await startTestApp(
+      { logLevel: 'error' },
+      new Writable({
+        write(chunk: Buffer, _encoding, done) {
+          lines.push(chunk.toString('utf8'));
+          done();
+        },
+      }),
+    );
+    t.api.on('POST /webhooks/mock-pay', { status: 401, body: apiError('UNAUTHORIZED_CALLER') });
+    const response = await post(RAW_BODY);
+    expect(response.statusCode).toBe(401);
+    expect(lines.join('')).toContain('INTERNAL_API_TOKEN');
+  });
+
+  it('does not answer with CORS headers, even for an allowed origin', async () => {
+    const response = await post(RAW_BODY, { origin: 'https://tip.example.test' });
+    expect(response.headers['access-control-allow-origin']).toBeUndefined();
+    const preflight = await t.app.inject({
+      method: 'OPTIONS',
+      url: '/webhooks/mock-pay',
+      headers: {
+        origin: 'https://tip.example.test',
+        'access-control-request-method': 'POST',
+      },
+    });
+    expect(preflight.headers['access-control-allow-origin']).toBeUndefined();
   });
 });

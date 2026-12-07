@@ -1,3 +1,4 @@
+import type { Writable } from 'node:stream';
 import { SESSION_COOKIE_NAME } from '@propina/bff-contract';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../app.js';
@@ -14,9 +15,12 @@ export interface TestApp {
   close(): Promise<void>;
 }
 
-export async function startTestApp(overrides: Partial<AppConfig> = {}): Promise<TestApp> {
+export async function startTestApp(
+  overrides: Partial<AppConfig> = {},
+  logStream?: Writable,
+): Promise<TestApp> {
   const api = await startFakeApi();
-  const app = buildApp(buildTestConfig({ apiInternalUrl: api.url, ...overrides }));
+  const app = buildApp(buildTestConfig({ apiInternalUrl: api.url, ...overrides }), logStream);
   await app.ready();
   return {
     app,

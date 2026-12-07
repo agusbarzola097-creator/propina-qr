@@ -1,13 +1,30 @@
 import { z } from 'zod';
 
 const DEFAULT_SESSION_TTL_SECONDS = 28800;
-const MIN_SECRET_LENGTH = 16;
+const MAX_SESSION_TTL_SECONDS = 86400;
+const MIN_SECRET_LENGTH = 32;
 
 const csv = (value: string) =>
   value
     .split(',')
     .map((item) => item.trim())
     .filter((item) => item !== '');
+
+// An origin is scheme + host [+ port], with no path and no trailing slash: what a browser sends in Origin.
+const isOrigin = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value;
+  } catch {
+    return false;
+  }
+};
+
+const booleanFlag = (fallback: boolean) =>
+  z
+    .enum(['true', 'false'])
+    .default(fallback ? 'true' : 'false')
+    .transform((value) => value === 'true');
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
@@ -20,10 +37,23 @@ const envSchema = z.object({
     .string()
     .transform(csv)
     .pipe(z.array(z.string().min(MIN_SECRET_LENGTH)).min(1)),
-  SESSION_TTL_SECONDS: z.coerce.number().int().min(1).default(DEFAULT_SESSION_TTL_SECONDS),
-  CORS_ORIGINS: z.string().transform(csv).pipe(z.array(z.string()).min(1)),
+  SESSION_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_SESSION_TTL_SECONDS)
+    .default(DEFAULT_SESSION_TTL_SECONDS),
+  CORS_ORIGINS: z
+    .string()
+    .transform(csv)
+    .pipe(
+      z
+        .array(z.string().refine(isOrigin, { message: 'Must be an origin: scheme://host[:port]' }))
+        .min(1),
+    ),
   TIP_WEB_PUBLIC_URL: z.url(),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(1),
+  COOKIE_SECURE: booleanFlag(true),
 });
 
 export interface AppConfig {
@@ -39,6 +69,8 @@ export interface AppConfig {
   readonly corsOrigins: readonly string[];
   readonly tipWebPublicUrl: string;
   readonly trustProxyHops: number;
+  /** The Secure attribute of the session cookie; off only where the stack is served over plain http. */
+  readonly cookieSecure: boolean;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -59,5 +91,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     corsOrigins: data.CORS_ORIGINS,
     tipWebPublicUrl: data.TIP_WEB_PUBLIC_URL.replace(/\/+$/, ''),
     trustProxyHops: data.TRUST_PROXY_HOPS,
+    cookieSecure: data.COOKIE_SECURE,
   };
 }

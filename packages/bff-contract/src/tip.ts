@@ -23,6 +23,8 @@ export const publicStaffSchema = z.object({
 });
 export type PublicStaff = z.infer<typeof publicStaffSchema>;
 
+// The format of publicCode is not checked here: a malformed code is a 404 STAFF_NOT_FOUND, not a 400,
+// so the bff checks it against publicCodeSchema itself, before any upstream call.
 export const publicStaffParamsSchema = z.object({ publicCode: z.string().min(1) });
 
 export const createTipHeadersSchema = z.looseObject({ 'idempotency-key': uuidSchema });
@@ -37,7 +39,8 @@ export type CreateTipBody = z.infer<typeof createTipBodySchema>;
 
 export const createTipResponseSchema = z.object({
   tipId: uuidSchema,
-  checkoutUrl: z.string().min(1),
+  // Where the browser is sent next: an absolute http(s) URL, never a javascript: or data: one.
+  checkoutUrl: z.url({ protocol: /^https?$/ }),
 });
 export type CreateTipResponse = z.infer<typeof createTipResponseSchema>;
 

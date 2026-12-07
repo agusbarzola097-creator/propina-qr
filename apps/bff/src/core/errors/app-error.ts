@@ -20,6 +20,12 @@ export class ValidationError extends AppError {
   }
 }
 
+export class NotFoundError extends AppError {
+  constructor(code: string, message: string) {
+    super(404, code, message);
+  }
+}
+
 export class UnauthenticatedError extends AppError {
   constructor() {
     super(401, 'UNAUTHENTICATED', 'A valid session is required');
