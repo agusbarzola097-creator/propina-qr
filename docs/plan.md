@@ -29,3 +29,12 @@ Cada hito es un issue en el Project board, enriquecido justo antes de empezarlo.
 10. **Entrega**: README completo, contrato de la API, credenciales y QR de ejemplo.
 
 Los hitos 2 a 4 se pueden hacer en paralelo una vez que esté el andamiaje y los contratos (`contracts/`); 6 y 7 necesitan el diseño aprobado.
+
+## Decisiones de pantalla
+
+Elegidas por el usuario; el diseño las dibuja y la implementación no las vuelve a decidir.
+
+- **Foto del mozo/a**: el admin pega un link a una imagen; vacío muestra las iniciales. No hay subida de archivos.
+- **Pago que sigue procesando**: la pantalla de resultado consulta cada 2 s durante 90 s; después muestra "Tu pago se está procesando" con un botón "Consultar de nuevo".
+- **Panel de mock-pay**: protegido con usuario y contraseña (HTTP Basic); las credenciales van en la entrega.
+- **Checkout de mock-pay**: tres botones, Aprobar, Rechazar y Dejar pendiente.

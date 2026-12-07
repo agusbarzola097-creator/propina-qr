@@ -58,7 +58,7 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 | `MOCKPAY_PAYMENT_TTL_SECONDS` | Vencimiento de un pago `pending`. | `900` | |
 | `MOCKPAY_WEBHOOK_DUPLICATE` | `true`: cada evento se envía dos veces. | `false` | |
 | `MOCKPAY_WEBHOOK_DELAY_SECONDS` | Demora del primer envío de cada evento; `30` es el modo demorado. | `0` | |
-| `MOCKPAY_PANEL_PASSWORD` | Secreto. Contraseña del panel (HTTP Basic, usuario `admin`); vacía deja el panel abierto. A confirmar, ver `contracts/mock-pay.md`. | `<contraseña del panel>` | |
+| `MOCKPAY_PANEL_PASSWORD` | Secreto. Contraseña del panel (HTTP Basic, usuario `admin`); vacía deja el panel abierto. | `<contraseña del panel>` | |
 
 ## Local
 

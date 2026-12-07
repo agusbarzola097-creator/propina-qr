@@ -165,7 +165,7 @@ Si no coincide, el receptor debe responder 401. No hay timestamp en la firma: un
 - **Pagos**: id, creado, monto, moneda, estado, `external_reference`, vence.
 - **Webhooks enviados**: id del evento, id del pago, estado notificado, estado de la entrega (`pending` | `succeeded` | `failed`), intentos, último código de respuesta (o error), último intento, próximo intento.
 
-Protección (a confirmar con quien decide): HTTP Basic con usuario `admin` y `MOCKPAY_PANEL_PASSWORD`; si la variable está vacía, el panel queda abierto.
+Protección: HTTP Basic con usuario `admin` y `MOCKPAY_PANEL_PASSWORD`; si la variable está vacía, el panel queda abierto.
 
 ## Salud
 
