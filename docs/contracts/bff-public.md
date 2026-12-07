@@ -59,7 +59,7 @@ Una página más allá del final devuelve `items` vacío.
 
 ### Sesión
 
-- `POST /admin/login` correcto responde con `Set-Cookie: pq_session=<valor>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800` (`Secure` solo con `NODE_ENV=production`).
+- `POST /admin/login` correcto responde con `Set-Cookie: pq_session=<valor>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=28800` (`Secure` salvo con `COOKIE_SECURE=false`, que usa solo el entorno local por http).
 - El valor es `base64url(JSON)` firmado con HMAC-SHA256: `{ "sub": "<adminId>", "email": "<email>", "role": "admin", "exp": <segundos unix> }`. Los frontends no lo leen.
 - Vencimiento absoluto a las 8 h; no se renueva con el uso. Toda ruta `/admin/*` salvo `login` y `logout` exige la cookie y responde 401 `UNAUTHENTICATED` sin ella, con firma inválida o vencida.
 - `POST /admin/logout` borra la cookie (`Max-Age=0`). No hay revocación del lado del servidor (ADR 0005).
