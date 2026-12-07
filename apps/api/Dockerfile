@@ -33,6 +33,7 @@ WORKDIR /repo
 COPY --from=prod-deps /repo/node_modules node_modules
 COPY apps/api/package.json apps/api/
 COPY --from=build /repo/apps/api/dist apps/api/dist
+COPY apps/api/drizzle apps/api/drizzle
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=15s --retries=3 \
