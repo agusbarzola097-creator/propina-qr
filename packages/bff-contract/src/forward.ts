@@ -9,7 +9,7 @@ const REQUEST_HEADERS = [
   'x-forwarded-for',
   'x-request-id',
 ];
-const RESPONSE_HEADERS = ['content-type', 'content-disposition', 'retry-after'];
+const RESPONSE_HEADERS = ['content-type', 'content-disposition', 'retry-after', 'cache-control'];
 const BODYLESS_METHODS = new Set(['GET', 'HEAD']);
 const DEFAULT_TIMEOUT_MS = 10_000;
 

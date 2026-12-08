@@ -83,6 +83,7 @@ describe('forward', () => {
         .writeHead(429, {
           'content-type': 'application/json',
           'retry-after': '30',
+          'cache-control': 'no-store',
           'content-disposition': 'attachment; filename="qr.png"',
           'set-cookie': ['pq_session=new; HttpOnly', 'other=1'],
           'x-powered-by': 'leak',
@@ -96,6 +97,7 @@ describe('forward', () => {
 
     expect(response.status).toBe(429);
     expect(response.headers.get('retry-after')).toBe('30');
+    expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('content-disposition')).toBe('attachment; filename="qr.png"');
     expect(response.headers.getSetCookie()).toEqual(['pq_session=new; HttpOnly', 'other=1']);
     expect(response.headers.get('x-powered-by')).toBeNull();
