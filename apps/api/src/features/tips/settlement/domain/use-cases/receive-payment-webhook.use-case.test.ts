@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import type { Tip } from '../../../domain/tip.entity.js';
+import type { SettlementLog } from '../repositories/settlement-log.repository.js';
 import { FakeTipSettlementRepository } from '../../testing/fake-tip-settlement.repository.js';
 import {
   ReceivePaymentWebhookUseCase,
-  type SettlementLog,
   type ReceivePaymentWebhookInput,
 } from './receive-payment-webhook.use-case.js';
 

@@ -19,5 +19,9 @@ export interface TipRepository {
   findByIdempotencyKey(idempotencyKey: string): Promise<Tip | null>;
   /** Resolves null, without inserting, when the idempotency key is already taken. */
   insertPending(tip: NewTip): Promise<Tip | null>;
-  attachPayment(tipId: string, payment: TipPayment): Promise<void>;
+  /**
+   * Stores the checkout only on a still-pending tip that has no other payment. Resolves false
+   * when nothing was stored: the tip is final, or it already holds a different payment.
+   */
+  attachPayment(tipId: string, payment: TipPayment): Promise<boolean>;
 }

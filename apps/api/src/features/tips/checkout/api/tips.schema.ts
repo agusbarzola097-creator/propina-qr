@@ -38,7 +38,7 @@ export const tipResultSchema = z.object({
   tipId: z.uuid(),
   status: z.enum(['pending', 'approved', 'rejected', 'expired']),
   amountCents: z.number().int(),
-  currency: z.literal('ARS'),
+  currency: z.string().length(3),
   staff: z.object({
     displayName: z.string(),
     publicCode: z.string().regex(PUBLIC_CODE_PATTERN),

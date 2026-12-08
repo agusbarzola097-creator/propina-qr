@@ -1,6 +1,7 @@
 import { decideTransition, type FinalTipStatus } from '../../../domain/tip.entity.js';
 import { TipNotFoundError } from '../../../domain/tip-not-found.error.js';
 import { PaymentMismatchError } from '../payment-mismatch.error.js';
+import type { SettlementLog } from '../repositories/settlement-log.repository.js';
 import type { TipSettlementRepository } from '../repositories/tip-settlement.repository.js';
 
 export interface ReceivePaymentWebhookInput {
@@ -15,10 +16,6 @@ export interface ReceivePaymentWebhookInput {
 export interface ReceivePaymentWebhookOutput {
   /** True when the event had been received before, so nothing changed. */
   readonly duplicate: boolean;
-}
-
-export interface SettlementLog {
-  error(fields: object, message: string): void;
 }
 
 export class ReceivePaymentWebhookUseCase {

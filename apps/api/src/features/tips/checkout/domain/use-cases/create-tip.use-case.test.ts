@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakePaymentProvider } from '../../testing/fake-payment-provider.repository.js';
 import { FakeTipRepository } from '../../testing/fake-tip.repository.js';
-import { FakeTipStaffRepository } from '../../testing/fake-tip-staff.repository.js';
+import { ANA, FakeTipStaffRepository } from '../../testing/fake-tip-staff.repository.js';
 import { CreateTipUseCase, type CreateTipInput } from './create-tip.use-case.js';
 
 const input: CreateTipInput = {
@@ -79,6 +79,38 @@ describe('CreateTipUseCase', () => {
       statusCode: 409,
       code: 'TIP_NOT_PAYABLE',
     });
+  });
+
+  it('answers 409 and stores no checkout when the tip expired while the provider was answering', async () => {
+    provider.beforeReply = async () => {
+      for (const [id, tip] of tips.tips) tips.tips.set(id, { ...tip, status: 'expired' });
+    };
+
+    await expect(useCase.execute(input)).rejects.toMatchObject({
+      statusCode: 409,
+      code: 'TIP_NOT_PAYABLE',
+    });
+    expect([...tips.tips.values()]).toEqual([
+      expect.objectContaining({ status: 'expired', checkoutUrl: null, providerPaymentId: null }),
+    ]);
+  });
+
+  it('cuts the description by code points so an emoji is never split', async () => {
+    const staff = new FakeTipStaffRepository();
+    vi.spyOn(staff, 'findActiveByPublicCode').mockResolvedValue({
+      id: ANA.id,
+      restaurantId: ANA.restaurantId,
+      displayName: '😀'.repeat(250),
+      restaurantName: 'Bar',
+    });
+
+    await new CreateTipUseCase(tips, staff, provider).execute(input);
+
+    const description = provider.requests[0]?.description ?? '';
+    expect(Array.from(description)).toHaveLength(200);
+    expect(description).not.toMatch(
+      /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/,
+    );
   });
 
   it('still returns the checkout of a tip that is no longer pending', async () => {

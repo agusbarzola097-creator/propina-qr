@@ -37,6 +37,7 @@ export async function requestJson(request: JsonRequest): Promise<unknown> {
     throw new HttpRequestError(`${request.method} request failed`, undefined, { cause: error });
   }
   if (!response.ok) {
+    await response.body?.cancel();
     throw new HttpRequestError(`${request.method} answered ${response.status}`, response.status);
   }
   try {

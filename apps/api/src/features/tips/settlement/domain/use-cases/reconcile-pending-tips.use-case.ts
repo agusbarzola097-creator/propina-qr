@@ -1,10 +1,10 @@
 import { decideTransition, isFinalTipStatus } from '../../../domain/tip.entity.js';
 import type { PaymentProviderRepository } from '../repositories/payment-provider.repository.js';
+import type { SettlementLog } from '../repositories/settlement-log.repository.js';
 import type {
   ReconcilableTip,
   TipSettlementRepository,
 } from '../repositories/tip-settlement.repository.js';
-import type { SettlementLog } from './receive-payment-webhook.use-case.js';
 
 export interface ReconcilePendingTipsInput {
   readonly batchSize: number;

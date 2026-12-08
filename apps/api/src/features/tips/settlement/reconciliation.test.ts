@@ -141,7 +141,7 @@ describe('reconciliation, run by the app', () => {
     expect((await tipRow(young))?.status).toBe('pending');
   });
 
-  it('asks the provider once for a payment that is still pending, however many instances run', async () => {
+  it('asks the provider once for a still-pending payment while the lease holds, with several instances sharing one connection', async () => {
     registerPayment('pay_stillPendingAAAAAAAAAAA', 'pending');
     const id = await insertTipRow(database.db, {
       createdAt: new Date(Date.now() - DAY_MS),

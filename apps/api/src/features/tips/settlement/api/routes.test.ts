@@ -89,7 +89,8 @@ describe('POST /webhooks/mock-pay', () => {
   it('answers 401 INVALID_SIGNATURE for a wrong, missing or other-key signature, and changes nothing', async () => {
     const body = webhookBody({ paymentId, tipId });
     const wrongBody = signBody(`${body} `);
-    for (const signature of [wrongBody, null, 'abc', signBody(body, 'another-secret')]) {
+    const nonAscii = `${'a'.repeat(63)}é`; // 64 characters but 65 bytes
+    for (const signature of [wrongBody, null, 'abc', signBody(body, 'another-secret'), nonAscii]) {
       const response = await send(body, { signature });
       expect(response.statusCode).toBe(401);
       expect(response.json().error.code).toBe('INVALID_SIGNATURE');
@@ -169,7 +170,7 @@ describe('POST /webhooks/mock-pay', () => {
     expect(await tip()).toEqual(afterApproval);
   });
 
-  it('applies one transition when two different events arrive at the same time', async () => {
+  it('applies only the first transition when two different final events are sent together (they run one after the other on a single connection)', async () => {
     const [approved, rejected] = await Promise.all([
       send(
         webhookBody({

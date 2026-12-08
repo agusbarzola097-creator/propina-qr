@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull, or } from 'drizzle-orm';
 import type { Database } from '../../../../../core/database/database.js';
 import { TIP_CURRENCY } from '../../../../../shared/tips/tip-amount-limits.reference.js';
 import type { Tip } from '../../../domain/tip.entity.js';
@@ -30,14 +30,25 @@ export class PgTipRepository implements TipRepository {
     return row ? toTip(row) : null;
   }
 
-  async attachPayment(tipId: string, payment: TipPayment): Promise<void> {
-    await this.db
+  async attachPayment(tipId: string, payment: TipPayment): Promise<boolean> {
+    const updated = await this.db
       .update(tipsTable)
       .set({
         providerPaymentId: payment.providerPaymentId,
         checkoutUrl: payment.checkoutUrl,
         updatedAt: new Date(),
       })
-      .where(eq(tipsTable.id, tipId));
+      .where(
+        and(
+          eq(tipsTable.id, tipId),
+          eq(tipsTable.status, 'pending'),
+          or(
+            isNull(tipsTable.providerPaymentId),
+            eq(tipsTable.providerPaymentId, payment.providerPaymentId),
+          ),
+        ),
+      )
+      .returning({ id: tipsTable.id });
+    return updated.length > 0;
   }
 }

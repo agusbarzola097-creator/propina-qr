@@ -23,8 +23,12 @@ export class FakeTipRepository implements TipRepository {
     return created;
   }
 
-  async attachPayment(tipId: string, payment: TipPayment): Promise<void> {
+  async attachPayment(tipId: string, payment: TipPayment): Promise<boolean> {
     const tip = this.tips.get(tipId);
-    if (tip) this.tips.set(tipId, { ...tip, ...payment });
+    const free =
+      tip?.providerPaymentId === null || tip?.providerPaymentId === payment.providerPaymentId;
+    if (!tip || tip.status !== 'pending' || !free) return false;
+    this.tips.set(tipId, { ...tip, ...payment });
+    return true;
   }
 }

@@ -74,7 +74,9 @@ export class PgTipSettlementRepository implements TipSettlementRepository {
   }
 
   // Uses the partial index on created_at where status = 'pending'. FOR UPDATE SKIP LOCKED
-  // makes the lease atomic: a concurrent claim skips the rows this one has locked.
+  // makes the lease atomic: a concurrent claim skips the rows this one has locked. Never-claimed
+  // tips go first, then the one whose lease expired longest ago, so a tip whose lookup keeps
+  // failing goes to the back instead of filling every batch.
   claimForReconciliation(window: ReconciliationWindow): Promise<ReconcilableTip[]> {
     const due = this.db
       .select({ id: tipsTable.id })
@@ -86,7 +88,7 @@ export class PgTipSettlementRepository implements TipSettlementRepository {
           or(isNull(tipsTable.nextReconcileAt), lte(tipsTable.nextReconcileAt, window.now)),
         ),
       )
-      .orderBy(tipsTable.createdAt)
+      .orderBy(sql`${tipsTable.nextReconcileAt} asc nulls first`, tipsTable.createdAt)
       .limit(window.limit)
       .for('update', { skipLocked: true });
     return this.db

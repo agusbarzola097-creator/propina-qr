@@ -9,6 +9,7 @@ import {
 import { tipsTable } from '../../data/models/tip.model.js';
 import { FAKE_MOCK_PAY_API_KEY, FakeMockPay } from '../../testing/fake-mock-pay.test-support.js';
 import { eq } from 'drizzle-orm';
+import { PgTipSettlementRepository } from '../../settlement/data/pg-tip-settlement.repository.js';
 
 const KEY = '0b5f2a9e-3c1d-4f7a-9a51-6f0d2b8e4c11';
 const body = {
@@ -34,6 +35,7 @@ describe('tips routes', () => {
     mockPay.requests.length = 0;
     mockPay.payments.clear();
     mockPay.mode = 'up';
+    mockPay.beforeCreateReply = undefined;
   });
   afterAll(async () => {
     await testApp.close();
@@ -136,6 +138,21 @@ describe('tips routes', () => {
     const response = await create(body);
     expect(response.statusCode).toBe(409);
     expect(response.json().error.code).toBe('TIP_NOT_PAYABLE');
+  });
+
+  it('answers 409 TIP_NOT_PAYABLE and keeps the tip expired when reconciliation expires it during the mock-pay call', async () => {
+    const settlement = new PgTipSettlementRepository(testApp.database.db);
+    mockPay.beforeCreateReply = async () => {
+      const [row] = await testApp.database.db.select().from(tipsTable);
+      await settlement.expireWithoutPayment(row?.id ?? '');
+    };
+
+    const response = await create(body);
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json().error.code).toBe('TIP_NOT_PAYABLE');
+    const [row] = await testApp.database.db.select().from(tipsTable);
+    expect(row).toMatchObject({ status: 'expired', checkoutUrl: null, providerPaymentId: null });
   });
 
   it('answers 404 for an unknown or inactive code, 422 for an amount out of range', async () => {

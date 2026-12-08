@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { FakePaymentProvider } from '../../testing/fake-payment-provider.repository.js';
 import { FakeTipSettlementRepository } from '../../testing/fake-tip-settlement.repository.js';
-import type { SettlementLog } from './receive-payment-webhook.use-case.js';
+import type { SettlementLog } from '../repositories/settlement-log.repository.js';
 import { ReconcilePendingTipsUseCase } from './reconcile-pending-tips.use-case.js';
 
 const NOW = new Date('2026-12-07T15:00:00.000Z');

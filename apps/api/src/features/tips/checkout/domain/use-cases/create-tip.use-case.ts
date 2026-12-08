@@ -1,8 +1,8 @@
 import type { Tip } from '../../../domain/tip.entity.js';
 import { IdempotencyKeyReusedError } from '../idempotency-key-reused.error.js';
-import { TipAmount } from '../tip-amount.value-object.js';
+import { ensureTipAmountInRange } from '../tip-amount.rule.js';
 import { TipNotPayableError } from '../tip-not-payable.error.js';
-import { fingerprintTipRequest } from '../tip-request-fingerprint.value-object.js';
+import { fingerprintTipRequest } from '../tip-request-fingerprint.rule.js';
 import { TipStaffNotFoundError } from '../tip-staff-not-found.error.js';
 import type { PaymentProviderRepository } from '../repositories/payment-provider.repository.js';
 import type { TipRepository } from '../repositories/tip.repository.js';
@@ -23,6 +23,10 @@ export interface CreateTipOutput {
 // mock-pay rejects a longer description.
 const DESCRIPTION_MAX_LENGTH = 200;
 
+// Code points, not UTF-16 units, so an emoji is never cut in half.
+const truncateByCodePoints = (text: string, max: number): string =>
+  Array.from(text).slice(0, max).join('');
+
 export class CreateTipUseCase {
   constructor(
     private readonly tips: TipRepository,
@@ -33,7 +37,7 @@ export class CreateTipUseCase {
   async execute(input: CreateTipInput): Promise<CreateTipOutput> {
     const staff = await this.staff.findActiveByPublicCode(input.publicCode);
     if (!staff) throw new TipStaffNotFoundError();
-    TipAmount.ensureInRange(input.amountCents);
+    ensureTipAmountInRange(input.amountCents);
 
     const fingerprint = fingerprintTipRequest(input);
     const tip =
@@ -57,15 +61,17 @@ export class CreateTipUseCase {
     const payment = await this.provider.createPayment({
       tipId: tip.id,
       amountCents: input.amountCents,
-      description: `Propina para ${staff.displayName} en ${staff.restaurantName}`.slice(
-        0,
+      description: truncateByCodePoints(
+        `Propina para ${staff.displayName} en ${staff.restaurantName}`,
         DESCRIPTION_MAX_LENGTH,
       ),
     });
-    await this.tips.attachPayment(tip.id, {
+    // The tip may have expired or been settled while mock-pay was answering.
+    const attached = await this.tips.attachPayment(tip.id, {
       providerPaymentId: payment.id,
       checkoutUrl: payment.checkoutUrl,
     });
+    if (!attached) throw new TipNotPayableError();
     return { tipId: tip.id, checkoutUrl: payment.checkoutUrl };
   }
 

@@ -28,7 +28,7 @@ export class TipsController {
       tipId: tip.id,
       status: tip.status,
       amountCents: tip.amountCents,
-      currency: 'ARS',
+      currency: tip.currency,
       staff: { displayName: tip.staffDisplayName, publicCode: tip.staffPublicCode },
       restaurant: { name: tip.restaurantName },
       paidAt: tip.paidAt?.toISOString() ?? null,

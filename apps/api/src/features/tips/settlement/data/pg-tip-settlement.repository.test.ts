@@ -64,7 +64,7 @@ describe('PgTipSettlementRepository', () => {
       expect(await repository.claimForReconciliation(window({ now: afterLease }))).toHaveLength(1);
     });
 
-    it('gives two callers that claim at the same time disjoint sets', async () => {
+    it('gives two claims issued together disjoint sets (they run one after the other on a single PGlite connection)', async () => {
       for (let i = 0; i < 6; i += 1) await insertTipRow(database.db, { createdAt: old });
 
       const [a, b] = await Promise.all([
@@ -84,6 +84,27 @@ describe('PgTipSettlementRepository', () => {
 
       const claimed = await repository.claimForReconciliation(window({ limit: 1 }));
       expect(claimed.map((tip) => tip.id)).toEqual([oldest]);
+    });
+
+    it('sends a tip that was just claimed to the back, so one that keeps failing cannot starve the rest', async () => {
+      const failing = await insertTipRow(database.db, {
+        createdAt: new Date(old.getTime() - MINUTE),
+        providerPaymentId: 'pay_failing',
+      });
+      const other = await insertTipRow(database.db, { createdAt: old, providerPaymentId: 'pay_2' });
+      const claimAt = (minutes: number) =>
+        repository.claimForReconciliation(
+          window({
+            limit: 1,
+            now: new Date(NOW.getTime() + minutes * MINUTE),
+            leaseUntil: new Date(NOW.getTime() + (minutes + 1) * MINUTE),
+          }),
+        );
+
+      const order = [...(await claimAt(0)), ...(await claimAt(1)), ...(await claimAt(2))].map(
+        (tip) => tip.id,
+      );
+      expect(order).toEqual([failing, other, failing]);
     });
   });
 

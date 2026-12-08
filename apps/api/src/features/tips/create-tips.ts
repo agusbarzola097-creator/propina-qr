@@ -21,15 +21,21 @@ export interface TipsTuning {
 const SECOND_MS = 1_000;
 const MINUTE_MS = 60 * SECOND_MS;
 
-// Production values: mock-pay gets 5 s to create a payment, and reconciliation looks every
-// minute at tips that have been pending for 15.
+const PROVIDER_TIMEOUT_MS = 5 * SECOND_MS;
+const RECONCILIATION_BATCH_SIZE = 50;
+// Twice the worst case of one batch (every lookup times out), so a claimed tip is never
+// claimed again by another instance while its batch is still being worked through.
+const RECONCILIATION_LEASE_MS = 2 * RECONCILIATION_BATCH_SIZE * PROVIDER_TIMEOUT_MS;
+
+// Production values: mock-pay gets 5 s to answer, and reconciliation looks every minute at
+// tips that have been pending for 15.
 export const DEFAULT_TIPS_TUNING: TipsTuning = {
-  providerTimeoutMs: 5 * SECOND_MS,
+  providerTimeoutMs: PROVIDER_TIMEOUT_MS,
   reconciliation: {
     intervalMs: MINUTE_MS,
     thresholdMs: 15 * MINUTE_MS,
-    leaseMs: MINUTE_MS,
-    batchSize: 50,
+    leaseMs: RECONCILIATION_LEASE_MS,
+    batchSize: RECONCILIATION_BATCH_SIZE,
   },
 };
 

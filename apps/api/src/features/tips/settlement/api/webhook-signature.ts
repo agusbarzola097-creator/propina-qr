@@ -1,14 +1,17 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-// HMAC-SHA256 over the exact bytes received, compared in constant time. timingSafeEqual
-// throws on buffers of different length, so the length is checked first.
+const HEX_SHA256 = /^[0-9a-f]{64}$/i;
+
+// HMAC-SHA256 over the exact bytes received, compared in constant time. Anything that is not
+// a 64-digit hex string is rejected first: that also guarantees buffers of equal byte length,
+// which timingSafeEqual requires (a multibyte character changes the byte count, not the
+// string length).
 export function isValidWebhookSignature(
   secret: string,
   rawBody: Buffer,
   signature: string | undefined,
 ): boolean {
-  if (signature === undefined) return false;
-  const expected = createHmac('sha256', secret).update(rawBody).digest('hex');
-  if (signature.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  if (signature === undefined || !HEX_SHA256.test(signature)) return false;
+  const expected = createHmac('sha256', secret).update(rawBody).digest();
+  return timingSafeEqual(Buffer.from(signature, 'hex'), expected);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fingerprintTipRequest } from './tip-request-fingerprint.value-object.js';
+import { fingerprintTipRequest } from './tip-request-fingerprint.rule.js';
 
 const base = {
   publicCode: '7KQ2M9XH4P',
