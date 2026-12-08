@@ -9,6 +9,11 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATABASE_URL: z.string().min(1),
   INTERNAL_API_TOKEN: z.string().min(MIN_SECRET_LENGTH),
+  MOCKPAY_API_URL: z.url({ protocol: /^https?$/ }),
+  MOCKPAY_API_KEY: z.string().min(1),
+  MOCKPAY_WEBHOOK_SECRET: z.string().min(1),
+  WEBHOOK_NOTIFICATION_URL: z.url({ protocol: /^https?$/ }),
+  TIP_WEB_PUBLIC_URL: z.url({ protocol: /^https?$/ }),
   SEED_ADMIN_EMAIL: z.string().min(3).default('admin@example.com'),
   SEED_ADMIN_PASSWORD: z.string().min(1),
 });
@@ -20,6 +25,11 @@ export interface AppConfig {
   readonly logLevel: string;
   readonly databaseUrl: string;
   readonly internalApiToken: string;
+  readonly mockPayApiUrl: string;
+  readonly mockPayApiKey: string;
+  readonly mockPayWebhookSecret: string;
+  readonly webhookNotificationUrl: string;
+  readonly tipWebPublicUrl: string;
   readonly seedAdminEmail: string;
   readonly seedAdminPassword: string;
 }
@@ -37,6 +47,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     logLevel: data.LOG_LEVEL,
     databaseUrl: data.DATABASE_URL,
     internalApiToken: data.INTERNAL_API_TOKEN,
+    mockPayApiUrl: data.MOCKPAY_API_URL,
+    mockPayApiKey: data.MOCKPAY_API_KEY,
+    mockPayWebhookSecret: data.MOCKPAY_WEBHOOK_SECRET,
+    webhookNotificationUrl: data.WEBHOOK_NOTIFICATION_URL,
+    tipWebPublicUrl: data.TIP_WEB_PUBLIC_URL,
     seedAdminEmail: data.SEED_ADMIN_EMAIL,
     seedAdminPassword: data.SEED_ADMIN_PASSWORD,
   };

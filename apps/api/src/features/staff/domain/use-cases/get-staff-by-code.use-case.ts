@@ -1,7 +1,10 @@
+import {
+  TIP_AMOUNT_LIMITS,
+  TIP_CURRENCY,
+} from '../../../../shared/tips/tip-amount-limits.reference.js';
 import { PublicCode } from '../public-code.value-object.js';
 import { StaffNotFoundError } from '../staff-not-found.error.js';
 import type { Staff } from '../staff.entity.js';
-import { TIP_AMOUNT_LIMITS, TIP_CURRENCY } from '../tip-amount-limits.reference.js';
 import type { StaffRepository } from '../repositories/staff.repository.js';
 
 export interface GetStaffByCodeInput {

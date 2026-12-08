@@ -11,9 +11,12 @@ import { createHealth } from './features/health/create-health.js';
 import { createReporting } from './features/reporting/create-reporting.js';
 import { createRestaurants } from './features/restaurants/create-restaurants.js';
 import { createStaff } from './features/staff/create-staff.js';
+import { createTips, type PaymentsConfig, type TipsTuning } from './features/tips/create-tips.js';
 
 export interface AppDependencies {
-  readonly config: Pick<AppConfig, 'logLevel' | 'internalApiToken'>;
+  readonly config: Pick<AppConfig, 'logLevel' | 'internalApiToken'> & PaymentsConfig;
+  /** Timeouts and reconciliation timing; production values when omitted. */
+  readonly tuning?: TipsTuning;
   readonly db: Database;
   /** Where log lines go; defaults to stdout. Tests read what the app logs through it. */
   readonly logStream?: { write(line: string): void };
@@ -24,7 +27,7 @@ const REQUEST_ID_HEADER = 'x-request-id';
 // accepts up to 1024 so that a malformed code is a 404 like any unknown one.
 const MAX_PARAM_LENGTH = 1024;
 
-export function buildApp({ config, db, logStream }: AppDependencies): FastifyInstance {
+export function buildApp({ config, db, logStream, tuning }: AppDependencies): FastifyInstance {
   const app = Fastify({
     logger: { ...buildLoggerOptions(config), ...(logStream ? { stream: logStream } : {}) },
     requestIdHeader: REQUEST_ID_HEADER,
@@ -45,5 +48,6 @@ export function buildApp({ config, db, logStream }: AppDependencies): FastifyIns
   app.register(createRestaurants({ db }));
   app.register(createStaff({ db }));
   app.register(createReporting({ db }));
+  app.register(createTips({ db, config, ...(tuning ? { tuning } : {}) }));
   return app;
 }
