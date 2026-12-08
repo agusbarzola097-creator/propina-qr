@@ -14,6 +14,8 @@ import {
 
 const PORT = Number(process.env.FAKE_BFF_PORT ?? 4010);
 const ORIGIN = `http://localhost:${PORT}`;
+// Where the checkout's "Volver al comercio" link points: the tip-web origin under test.
+const TIP_WEB_ORIGIN = (process.env.TIP_WEB_ORIGIN ?? 'http://localhost:3000').replace(/\/+$/, '');
 const AMOUNT = {
   minCents: 10_000,
   maxCents: 10_000_000,
@@ -49,6 +51,8 @@ type CreateMode =
 const state = { create: 'ok' as CreateMode, staffFails: false };
 const sentKeys: string[] = [];
 const created = new Map<string, { createdAt: number; code: string; cents: number }>();
+// What a key already created, so the same key and body replay the same 201.
+const byKey = new Map<string, { tipId: string; body: string }>();
 
 const fixedTip = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
 const FIXED: Record<
@@ -121,11 +125,22 @@ function getTip(res: ServerResponse, id: string) {
   send(res, 200, tipResult(id, status, tip.cents, tip.code));
 }
 
+function sendCreated(res: ServerResponse, tipId: string) {
+  const checkoutUrl = `${ORIGIN}/checkout/${tipId}`;
+  send(res, 201, createTipResponseSchema.parse({ tipId, checkoutUrl }));
+}
+
 async function postTip(req: IncomingMessage, res: ServerResponse) {
   const key = uuidSchema.safeParse(req.headers['idempotency-key']);
   const body = createTipBodySchema.safeParse(await readBody(req));
   if (!key.success || !body.success) return fail(res, 400, 'VALIDATION_ERROR');
   sentKeys.push(key.data);
+  const bodyJson = JSON.stringify(body.data);
+  const replay = byKey.get(key.data);
+  if (replay) {
+    if (replay.body !== bodyJson) return fail(res, 422, 'IDEMPOTENCY_KEY_REUSED');
+    return sendCreated(res, replay.tipId);
+  }
   const failures: Partial<Record<CreateMode, () => void>> = {
     network: () => req.socket.destroy(),
     'provider-502': () => fail(res, 502, 'PAYMENT_PROVIDER_UNAVAILABLE'),
@@ -138,16 +153,13 @@ async function postTip(req: IncomingMessage, res: ServerResponse) {
   if (failure) return failure();
   if (state.create === 'slow') await new Promise((done) => setTimeout(done, 3_000));
   const id = randomUUID();
+  byKey.set(key.data, { tipId: id, body: bodyJson });
   created.set(id, {
     createdAt: Date.now(),
     code: body.data.publicCode,
     cents: body.data.amountCents,
   });
-  send(
-    res,
-    201,
-    createTipResponseSchema.parse({ tipId: id, checkoutUrl: `${ORIGIN}/checkout/${id}` }),
-  );
+  sendCreated(res, id);
 }
 
 function control(url: URL, res: ServerResponse) {
@@ -161,7 +173,7 @@ function control(url: URL, res: ServerResponse) {
 function checkout(res: ServerResponse, id: string) {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
   res.end(
-    `<h1>Checkout falso</h1><p>${id}</p><a href="http://localhost:3000/resultado/${id}?payment_id=pay_x&status=approved">Volver al comercio</a>`,
+    `<h1>Checkout falso</h1><p>${id}</p><a href="${TIP_WEB_ORIGIN}/resultado/${id}?payment_id=pay_x&status=approved">Volver al comercio</a>`,
   );
 }
 

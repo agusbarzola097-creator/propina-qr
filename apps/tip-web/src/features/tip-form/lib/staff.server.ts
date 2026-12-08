@@ -1,3 +1,4 @@
+import 'server-only';
 import { publicCodeSchema, publicStaffSchema, type PublicStaff } from '@propina/bff-contract';
 import { bffFromServer } from '../../../shared/bff/server';
 import type { BffReply } from '../../../shared/bff/transport';

@@ -39,6 +39,10 @@ export function Avatar({ initials, imageUrl, size, mdSize }: AvatarProps) {
       <img
         src={imageUrl}
         alt=""
+        // A load that failed before hydration never fires `onError`: check the finished image.
+        ref={(img) => {
+          if (img?.complete && img.naturalWidth === 0) setFailedUrl(imageUrl);
+        }}
         onError={() => setFailedUrl(imageUrl)}
         className={`${sizeClass} shrink-0 rounded-full object-cover`}
       />

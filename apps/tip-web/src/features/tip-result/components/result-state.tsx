@@ -1,12 +1,10 @@
-import type { TipResult } from '@propina/bff-contract';
 import type { Ref } from 'react';
 import { t } from '../../../i18n';
 import { Button } from '../../../shared/ui/button';
 import { CheckIcon, ClockIcon, CrossIcon, OfflineIcon, QrIcon } from '../../../shared/ui/icons';
 import { Spinner } from '../../../shared/ui/spinner';
 import { StateMessage } from '../../../shared/ui/state-message';
-import { tipFormHref } from '../../tip-form/lib/routes';
-import type { ResultView } from '../hooks/use-tip-result';
+import type { ResultView } from '../lib/result-state';
 import { formatBuenosAires } from '../lib/format-date';
 import { ResultDetails } from './result-details';
 
@@ -15,20 +13,16 @@ interface ResultStateProps {
   windowOver: boolean;
   checking: boolean;
   lastCheckedAt: Date | undefined;
+  retryHref: string | undefined;
   titleRef: Ref<HTMLHeadingElement>;
   onRetry: () => void;
   onCheckAgain: () => void;
 }
 
-/** The state key changes exactly when the title does, so the page can move focus on it. */
-export function resultStateKey(view: ResultView, windowOver: boolean): string {
-  if (view.kind !== 'found') return view.kind;
-  return view.tip.status === 'pending' && windowOver ? 'processing' : view.tip.status;
-}
-
-function retryAction(tip: TipResult) {
+function retryAction(href: string | undefined) {
+  if (!href) return undefined;
   return (
-    <Button size="lg" href={tipFormHref(tip.staff.publicCode)}>
+    <Button size="lg" href={href}>
       {t.result.rejected.retry}
     </Button>
   );
@@ -39,6 +33,7 @@ export function ResultState({
   windowOver,
   checking,
   lastCheckedAt,
+  retryHref,
   titleRef,
   onRetry,
   onCheckAgain,
@@ -102,7 +97,7 @@ export function ResultState({
           icon={<CrossIcon size={30} />}
           title={t.result.rejected.title}
           text={t.result.rejected.text}
-          action={retryAction(tip)}
+          action={retryAction(retryHref)}
         >
           {details}
         </StateMessage>
@@ -115,7 +110,7 @@ export function ResultState({
           icon={<ClockIcon size={30} />}
           title={t.result.expired.title}
           text={t.result.expired.text}
-          action={retryAction(tip)}
+          action={retryAction(retryHref)}
         >
           {details}
         </StateMessage>

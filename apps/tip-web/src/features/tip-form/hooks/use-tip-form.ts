@@ -1,7 +1,7 @@
 'use client';
 
 import type { PublicStaff } from '@propina/bff-contract';
-import { useRef, useState, type FormEvent } from 'react';
+import { useReducer, useRef, type FormEvent } from 'react';
 import { t } from '../../../i18n';
 import { formatArs } from '../../../shared/money/format-ars';
 import {
@@ -12,133 +12,64 @@ import {
   isPayable,
   isSuggestionMarked,
   toAmountDigits,
-  type AmountDigits,
 } from '../lib/amount';
-import { createTip } from '../lib/create-tip';
-import { newIdempotencyKey } from '../lib/idempotency-key';
+import { amountErrorText, submitErrorText } from '../lib/amount-feedback';
+import { formReducer, initialFormState } from '../lib/form-state';
+import { useTipSubmission } from './use-tip-submission';
 
 export const MESSAGE_MAX_LENGTH = 140;
 export const PAYER_NAME_MAX_LENGTH = 60;
 
-type SubmitError = 'network' | 'rate-limited' | 'refused';
-type Phase = 'editing' | 'submitting' | 'not-available';
-
 export function useTipForm(staff: PublicStaff) {
   const limits = staff.amount;
-  const [digits, setDigits] = useState<AmountDigits>('');
-  const [message, setMessage] = useState('');
-  const [payerName, setPayerName] = useState('');
-  const [minChecked, setMinChecked] = useState(false);
-  const [serverRejectedAmount, setServerRejectedAmount] = useState(false);
-  const [submitError, setSubmitError] = useState<SubmitError>();
-  const [phase, setPhase] = useState<Phase>('editing');
+  const [state, dispatch] = useReducer(formReducer, initialFormState);
   const amountRef = useRef<HTMLInputElement>(null);
-  // One key per attempt: any edit starts a new attempt, a retry of the same values reuses it.
-  const keyRef = useRef<string | null>(null);
-  // `phase` updates after the render; this closes the gap for a second tap in the same tick.
-  const inFlightRef = useRef(false);
-
-  const submitting = phase === 'submitting';
+  const { submit, startNewAttempt } = useTipSubmission(staff.publicCode, dispatch);
+  const { digits, message, payerName } = state;
+  const submitting = state.phase === 'submitting';
   const payable = isPayable(digits, limits);
-  const issue = amountIssue(digits, limits);
-  const minText = formatArs(limits.minCents);
-  const maxText = formatArs(limits.maxCents);
+  const amountCents = amountToCents(digits);
+  const tooLow = amountIssue(digits, limits) === 'too-low';
 
-  let amountError: string | undefined;
-  if (serverRejectedAmount) amountError = t.amount.outOfRange(minText, maxText);
-  else if (issue === 'too-high') amountError = t.amount.tooHigh(maxText);
-  else if (issue === 'too-low' && minChecked) amountError = t.amount.tooLow(minText);
-
-  const startNewAttempt = () => {
-    keyRef.current = null;
-    setServerRejectedAmount(false);
-  };
-
-  const setAmount = (next: AmountDigits) => {
+  const editAmount = (next: string) => {
     startNewAttempt();
-    setDigits(next);
+    dispatch({ type: 'amount-edited', digits: next });
   };
-
-  const submitErrorText = submitError
-    ? {
-        network: t.payErrors.network,
-        'rate-limited': t.payErrors.rateLimited,
-        refused: t.payErrors.generic,
-      }[submitError]
-    : undefined;
 
   async function pay() {
-    const amountCents = amountToCents(digits);
     if (!payable || amountCents === undefined) {
-      if (issue === 'too-low') setMinChecked(true);
+      if (tooLow) dispatch({ type: 'minimum-checked' });
       amountRef.current?.focus();
       return;
     }
-    if (inFlightRef.current) return;
-    inFlightRef.current = true;
-    setSubmitError(undefined);
-    setPhase('submitting');
-    keyRef.current ??= newIdempotencyKey();
-    const outcome = await createTip(
-      { publicCode: staff.publicCode, amountCents, message, payerName },
-      keyRef.current,
-    );
-    switch (outcome.kind) {
-      case 'redirect':
-        // Stays "submitting": the browser is leaving for the checkout.
-        window.location.assign(outcome.checkoutUrl);
-        return;
-      case 'not-available':
-        setPhase('not-available');
-        return;
-      case 'amount-out-of-range':
-        inFlightRef.current = false;
-        setServerRejectedAmount(true);
-        setPhase('editing');
-        amountRef.current?.focus();
-        return;
-      case 'rate-limited':
-        setSubmitError('rate-limited');
-        break;
-      case 'network-error':
-        setSubmitError('network');
-        break;
-      case 'refused':
-        keyRef.current = null;
-        setSubmitError('refused');
-        break;
-    }
-    inFlightRef.current = false;
-    setPhase('editing');
+    const outcome = await submit({ amountCents, message, payerName });
+    if (outcome?.kind === 'amount-out-of-range') amountRef.current?.focus();
   }
 
   return {
-    phase,
+    phase: state.phase,
     submitting,
     amountRef,
     amountText: formatAmountDigits(digits),
-    amountError,
+    amountError: amountErrorText(state, limits),
     payable,
-    payLabel: payable ? t.pay.withAmount(formatArs(amountToCents(digits) ?? 0)) : t.pay.idle,
-    submitErrorText,
+    payLabel: payable ? t.pay.withAmount(formatArs(amountCents ?? 0)) : t.pay.idle,
+    submitErrorText: submitErrorText(state.submitError),
     message,
     payerName,
     isMarked: (suggestedCents: number) => isSuggestionMarked(digits, suggestedCents),
-    changeAmount: (raw: string) => setAmount(toAmountDigits(raw, limits)),
-    pickSuggestion: (cents: number) => {
-      setAmount(centsToDigits(cents));
-      setSubmitError(undefined);
-    },
+    changeAmount: (raw: string) => editAmount(toAmountDigits(raw, limits)),
+    pickSuggestion: (cents: number) => editAmount(centsToDigits(cents)),
     leaveAmount: () => {
-      if (issue === 'too-low') setMinChecked(true);
+      if (tooLow) dispatch({ type: 'minimum-checked' });
     },
     changeMessage: (value: string) => {
       startNewAttempt();
-      setMessage(value);
+      dispatch({ type: 'message-edited', value });
     },
     changePayerName: (value: string) => {
       startNewAttempt();
-      setPayerName(value);
+      dispatch({ type: 'payer-name-edited', value });
     },
     submit: (event: FormEvent) => {
       event.preventDefault();

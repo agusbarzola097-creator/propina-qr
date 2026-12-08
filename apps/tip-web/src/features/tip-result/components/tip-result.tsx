@@ -1,20 +1,23 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useTipResult } from '../hooks/use-tip-result';
-import { ResultState, resultStateKey } from './result-state';
+import { useTipResult } from '../use-tip-result';
+import { resultTitleKey } from '../lib/result-state';
+import { ResultState } from './result-state';
 
 export function TipResult({ tipId }: { tipId: string }) {
-  const { view, windowOver, checking, lastCheckedAt, retry, checkAgain } = useTipResult(tipId);
+  const { view, windowOver, checking, lastCheckedAt, retryHref, retry, checkAgain } =
+    useTipResult(tipId);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const stateKey = resultStateKey(view, windowOver);
+  const titleKey = resultTitleKey(view, windowOver);
 
-  // Moves focus to the title when the state changes, but not for the first "confirming" screen.
-  const previousKey = useRef('loading');
+  // Focus follows the title, but only when the visible title changes: loading and a first
+  // "pending" answer show the same one, and the initial screen keeps the browser's focus.
+  const previousKey = useRef(titleKey);
   useEffect(() => {
-    if (previousKey.current !== stateKey) titleRef.current?.focus();
-    previousKey.current = stateKey;
-  }, [stateKey]);
+    if (previousKey.current !== titleKey) titleRef.current?.focus();
+    previousKey.current = titleKey;
+  }, [titleKey]);
 
   return (
     <div aria-live="polite" className="flex flex-1 flex-col justify-center pb-16">
@@ -23,6 +26,7 @@ export function TipResult({ tipId }: { tipId: string }) {
         windowOver={windowOver}
         checking={checking}
         lastCheckedAt={lastCheckedAt}
+        retryHref={retryHref}
         titleRef={titleRef}
         onRetry={retry}
         onCheckAgain={() => void checkAgain()}

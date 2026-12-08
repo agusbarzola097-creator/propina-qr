@@ -2,6 +2,7 @@ import type { Dictionary } from './dictionary';
 
 export const es: Dictionary = {
   brand: 'Propina QR',
+  pageTitle: { tip: 'Dejar una propina · Propina QR', result: 'Resultado del pago · Propina QR' },
   staff: { inRestaurant: (restaurant) => `en ${restaurant}` },
   unavailable: {
     title: 'Este QR no está disponible',
@@ -53,7 +54,6 @@ export const es: Dictionary = {
       title: 'El pago no se completó',
       text: 'No se te cobró nada. Podés intentarlo de nuevo.',
       retry: 'Intentar de nuevo',
-      scanAgain: 'No se te cobró nada. Para intentarlo de nuevo, escaneá otra vez el QR.',
     },
     expired: {
       title: 'El pago venció',

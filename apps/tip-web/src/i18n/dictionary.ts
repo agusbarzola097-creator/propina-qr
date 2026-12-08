@@ -1,5 +1,6 @@
 export interface Dictionary {
   brand: string;
+  pageTitle: { tip: string; result: string };
   staff: { inRestaurant: (restaurant: string) => string };
   unavailable: { title: string; text: string };
   loadError: { title: string; text: string; retry: string };
@@ -33,7 +34,7 @@ export interface Dictionary {
       checking: string;
       stillPending: (time: string) => string;
     };
-    rejected: { title: string; text: string; retry: string; scanAgain: string };
+    rejected: { title: string; text: string; retry: string };
     expired: { title: string; text: string };
     notFound: { title: string; text: string };
     queryFailed: { title: string; text: string; retry: string };

@@ -71,7 +71,8 @@ export function AmountSection({
               key={cents}
               pressed={isMarked(cents)}
               aria-disabled={readOnly || undefined}
-              onClick={() => {
+              onClick={(event) => {
+                event.currentTarget.focus();
                 if (!readOnly) onPick(cents);
               }}
             >
