@@ -149,7 +149,7 @@ y hace la llamada HTTP fuera de la transacción. Con una réplica alcanza; con d
 
 | Servicio | Tarea | Cada | Qué hace |
 | --- | --- | --- | --- |
-| api | Conciliación | 60 s | Reclama propinas `pending` con `created_at` de más de 15 min y `next_reconcile_at` vencido (lease de 60 s). Sin pago: pasa a `expired`. Con pago: `GET /v1/payments/{id}`; si el estado es final, lo aplica igual que el webhook y guarda un `payment_event` de tipo `reconciliation` con `provider_event_id = reconcile:{paymentId}:{status}`; si sigue `pending`, espera al próximo lease. Un error se loguea y se reintenta con el lease. |
+| api | Conciliación | 60 s | Reclama propinas `pending` con `created_at` de más de 15 min y `next_reconcile_at` vencido (lease de 500 s: el doble del peor lote, 50 propinas × 5 s de timeout, así otra réplica no la reclama a mitad de una corrida). Sin pago: pasa a `expired`. Con pago: `GET /v1/payments/{id}`; si el estado es final, lo aplica igual que el webhook y guarda un `payment_event` de tipo `reconciliation` con `provider_event_id = reconcile:{paymentId}:{status}`; si sigue `pending`, espera al próximo lease. Un error se loguea y se reintenta con el lease. |
 | mock-pay | Despacho de webhooks | 2 s | Reclama entregas `pending` con `next_attempt_at` vencido (lease de 30 s), envía, y registra código, intentos y próximo intento según el calendario de `contracts/mock-pay.md`. |
 | mock-pay | Vencimiento | 30 s | Pasa a `expired` los pagos `pending` con `expires_at` vencido y escribe su evento y entregas en la misma transacción. |
 

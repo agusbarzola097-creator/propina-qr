@@ -2,7 +2,7 @@ import { DrizzleQueryError } from 'drizzle-orm';
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../../app.js';
-import { TEST_INTERNAL_TOKEN } from '../../app.test-support.js';
+import { buildTestConfig, TEST_INTERNAL_TOKEN } from '../../app.test-support.js';
 import { createTestDatabase } from '../database/pglite-test-database.test-support.js';
 import { buildLoggerOptions, serializeError } from './logger-options.js';
 
@@ -40,7 +40,7 @@ describe('logging a failed query', () => {
   it('does not put the admin email in the log line when the database is gone', async () => {
     const { db, close } = await database;
     const app = buildApp({
-      config: { logLevel: 'info', internalApiToken: TEST_INTERNAL_TOKEN },
+      config: buildTestConfig({ logLevel: 'info' }),
       db,
       logStream: { write: (line) => lines.push(line) },
     });
