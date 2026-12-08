@@ -201,7 +201,7 @@ docs/
 
 ## Railway
 
-Un proyecto, un entorno `production`, deploy automático al mergear a `main`.
+Un proyecto, un entorno `production`, deploy automático al mergear a `main`. Paso a paso para montarlo: [`deploy-railway.md`](deploy-railway.md).
 
 | Servicio | Config file | Watch paths | Dominio público | Healthcheck |
 | --- | --- | --- | --- | --- |
