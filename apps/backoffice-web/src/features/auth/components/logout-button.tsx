@@ -3,8 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
-import { logout } from './lib/auth.client';
-import { loginHref } from './lib/routes';
+import { t } from '@/i18n';
+import { logout } from '../lib/auth.client';
+import { loginHref } from '../lib/routes';
 
 export function LogoutButton() {
   const router = useRouter();
@@ -26,10 +27,10 @@ export function LogoutButton() {
       variant="ghost"
       size="sm"
       pending={pending}
-      pendingLabel="Saliendo…"
+      pendingLabel={t.auth.loggingOut}
       onClick={handleClick}
     >
-      Salir
+      {t.auth.logout}
     </Button>
   );
 }

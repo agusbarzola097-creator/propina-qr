@@ -1,22 +1,20 @@
 'use client';
 
 import type { Restaurant, Staff } from '@propina/bff-contract';
+import { t } from '@/i18n';
 import { Alert } from '@/shared/ui/alert';
 import { Avatar } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
 import { Select } from '@/shared/ui/select';
 import { TextField } from '@/shared/ui/text-field';
-import { AVATAR_URL_MAX, NAME_MAX } from './lib/staff-form';
-import { staffHref, staffListHref } from './lib/routes';
-import { useStaffForm } from './use-staff-form';
+import { useStaffForm } from '../hooks/use-staff-form';
+import { staffHref, staffListHref } from '../lib/routes';
+import { AVATAR_URL_MAX, NAME_MAX } from '../lib/staff-form';
 
 interface StaffFormProps {
   readonly restaurants: readonly Restaurant[];
   readonly staff?: Staff;
 }
-
-const AVATAR_HELP =
-  'Pegá un link a una imagen que empiece con https://. Si lo dejás vacío, se ven las iniciales.';
 
 export function StaffForm({ restaurants, staff }: StaffFormProps) {
   const form = useStaffForm(staff);
@@ -36,7 +34,7 @@ export function StaffForm({ restaurants, staff }: StaffFormProps) {
         {form.formError ? <Alert tone="danger">{form.formError}</Alert> : null}
         <TextField
           id="displayName"
-          label="Nombre"
+          label={t.staff.form.name}
           maxLength={NAME_MAX}
           autoComplete="off"
           value={form.values.displayName}
@@ -45,12 +43,12 @@ export function StaffForm({ restaurants, staff }: StaffFormProps) {
         />
         <Select
           id="restaurantId"
-          label="Local"
+          label={t.staff.form.restaurant}
           value={form.values.restaurantId}
           onChange={(event) => form.setRestaurantId(event.target.value)}
           error={form.fieldErrors.restaurantId}
         >
-          <option value="">Elegí un local</option>
+          <option value="">{t.staff.form.pickRestaurant}</option>
           {restaurants.map((restaurant) => (
             <option key={restaurant.id} value={restaurant.id}>
               {restaurant.name}
@@ -60,28 +58,29 @@ export function StaffForm({ restaurants, staff }: StaffFormProps) {
         <div>
           <TextField
             id="avatarUrl"
-            label="Foto (link, opcional)"
+            label={t.staff.form.photo}
             type="url"
             inputMode="url"
             maxLength={AVATAR_URL_MAX}
             autoComplete="off"
             value={form.values.avatarUrl}
             onChange={(event) => form.setAvatarUrl(event.target.value)}
-            help={AVATAR_HELP}
+            help={t.staff.form.photoHelp}
+            onBlur={form.settleNow}
             error={form.fieldErrors.avatarUrl}
           />
           {form.imageFailed ? (
             <p role="status" className="mt-2 text-sm text-ink-subtle">
-              No pudimos mostrar esa imagen.
+              {t.staff.form.photoFailed}
             </p>
           ) : null}
         </div>
         <div className="flex flex-col gap-3 md:flex-row">
-          <Button type="submit" pending={form.pending} pendingLabel="Guardando…">
-            {staff ? 'Guardar' : 'Crear persona'}
+          <Button type="submit" pending={form.pending} pendingLabel={t.common.saving}>
+            {staff ? t.common.save : t.staff.create}
           </Button>
           <Button variant="ghost" href={staff ? staffHref(staff.id) : staffListHref}>
-            Cancelar
+            {t.common.cancel}
           </Button>
         </div>
       </form>

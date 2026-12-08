@@ -5,13 +5,14 @@ import { ChevronRightIcon } from '@/shared/ui/icons';
 import { ListGroup, ListRow } from '@/shared/ui/list-row';
 import { Table, TableHead, TableRow, Td, Th } from '@/shared/ui/table';
 import Link from 'next/link';
-import { staffHref } from './lib/routes';
+import { t } from '@/i18n';
+import { staffHref } from '../lib/routes';
 
 function StatusCell({ active }: { active: boolean }) {
   return active ? (
-    <span className="text-ink-muted">Activo</span>
+    <span className="text-ink-muted">{t.common.active}</span>
   ) : (
-    <Badge tone="neutral">Inactivo</Badge>
+    <Badge tone="neutral">{t.common.inactive}</Badge>
   );
 }
 
@@ -28,7 +29,7 @@ export function StaffList({ staff }: { staff: readonly Staff[] }) {
             >
               <p className="flex items-center gap-2">
                 <span className="truncate font-semibold">{person.displayName}</span>
-                {person.active ? null : <Badge tone="neutral">Inactivo</Badge>}
+                {person.active ? null : <Badge tone="neutral">{t.common.inactive}</Badge>}
               </p>
               <p className="truncate text-sm text-ink-muted">{person.restaurant.name}</p>
             </ListRow>
@@ -38,9 +39,9 @@ export function StaffList({ staff }: { staff: readonly Staff[] }) {
       <div className="hidden lg:block">
         <Table>
           <TableHead>
-            <Th>Persona</Th>
-            <Th>Local</Th>
-            <Th>Estado</Th>
+            <Th>{t.staff.columns.person}</Th>
+            <Th>{t.staff.columns.restaurant}</Th>
+            <Th>{t.staff.columns.status}</Th>
             <Th />
           </TableHead>
           <tbody>

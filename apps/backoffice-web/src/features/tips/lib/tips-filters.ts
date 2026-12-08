@@ -1,4 +1,5 @@
-import { dateOnlySchema, DEFAULT_PAGE_SIZE, uuidSchema } from '@propina/bff-contract';
+import { DEFAULT_PAGE_SIZE, uuidSchema } from '@propina/bff-contract';
+import { isAcceptedDate } from '@/shared/format/dates';
 import { firstParam, type RawSearchParams } from '@/shared/url/search-params';
 import { tipsHref } from './routes';
 import { ESTADOS, STATUS_BY_ESTADO, type Estado } from './tip-status';
@@ -19,12 +20,14 @@ function validUuid(value: string | undefined): string | undefined {
 }
 
 function validDate(value: string | undefined): string | undefined {
-  return dateOnlySchema.safeParse(value).success ? value : undefined;
+  return isAcceptedDate(value) ? value : undefined;
 }
+
+export const MAX_PAGE = 100_000;
 
 function validPage(value: string | undefined): number {
   const page = Number(value);
-  return Number.isInteger(page) && page >= 1 ? page : 1;
+  return Number.isInteger(page) && page >= 1 && page <= MAX_PAGE ? page : 1;
 }
 
 /** Reads the screen's query string; a value that isn't valid is dropped, not an error. */

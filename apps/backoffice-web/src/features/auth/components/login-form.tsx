@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
-import { useLoginForm } from './use-login-form';
+import { t } from '@/i18n';
+import { useLoginForm } from '../hooks/use-login-form';
 
 export function LoginForm({ returnTo }: { returnTo: string | undefined }) {
   const form = useLoginForm(returnTo);
@@ -14,7 +15,7 @@ export function LoginForm({ returnTo }: { returnTo: string | undefined }) {
     <form onSubmit={form.submit} noValidate className="flex flex-col gap-5">
       <TextField
         id="email"
-        label="Email"
+        label={t.auth.email}
         type="email"
         autoComplete="username"
         value={form.email}
@@ -23,7 +24,7 @@ export function LoginForm({ returnTo }: { returnTo: string | undefined }) {
       />
       <TextField
         id="password"
-        label="Contraseña"
+        label={t.auth.password}
         type={showPassword ? 'text' : 'password'}
         autoComplete="current-password"
         value={form.password}
@@ -36,20 +37,24 @@ export function LoginForm({ returnTo }: { returnTo: string | undefined }) {
             aria-pressed={showPassword}
             onClick={() => setShowPassword((shown) => !shown)}
           >
-            {showPassword ? 'Ocultar' : 'Mostrar'}
+            {showPassword ? t.auth.hidePassword : t.auth.showPassword}
           </Button>
         }
       />
-      {form.alertText ? <Alert tone="danger">{form.alertText}</Alert> : null}
+      {form.alertText ? (
+        <Alert tone="danger" politeness={form.waiting ? 'polite' : 'assertive'}>
+          {form.alertText}
+        </Alert>
+      ) : null}
       <Button
         type="submit"
         size="lg"
         fullWidth
         pending={form.pending}
-        pendingLabel="Ingresando…"
+        pendingLabel={t.auth.submitting}
         disabled={form.waiting}
       >
-        Ingresar
+        {t.auth.submit}
       </Button>
     </form>
   );

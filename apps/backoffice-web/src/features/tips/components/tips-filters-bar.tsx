@@ -3,6 +3,7 @@
 import type { Restaurant, Staff } from '@propina/bff-contract';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { t } from '@/i18n';
 import { Button } from '@/shared/ui/button';
 import { Sheet } from '@/shared/ui/sheet';
 import { FilterFields } from './filter-fields';
@@ -14,7 +15,7 @@ import {
   withFilterChange,
   type TipsFilterPatch,
   type TipsFilters,
-} from './lib/tips-filters';
+} from '../lib/tips-filters';
 
 interface TipsFiltersBarProps {
   readonly filters: TipsFilters;
@@ -52,9 +53,9 @@ export function TipsFiltersBar({ filters, restaurants, staff }: TipsFiltersBarPr
     <div className="mb-6">
       <div className="lg:hidden">
         <Button variant="secondary" onClick={openSheet} aria-haspopup="dialog">
-          {active > 0 ? `Filtros · ${active}` : 'Filtros'}
+          {active > 0 ? t.tips.filters.titleWithCount(active) : t.tips.filters.title}
         </Button>
-        <Sheet open={open} onClose={() => setOpen(false)} title="Filtros">
+        <Sheet open={open} onClose={() => setOpen(false)} title={t.tips.filters.title}>
           <div className="flex flex-col gap-4">
             <FilterFields
               {...common}
@@ -66,10 +67,10 @@ export function TipsFiltersBar({ filters, restaurants, staff }: TipsFiltersBarPr
               }
             />
             <Button fullWidth onClick={showResults} disabled={hasInvalidDateRange(draft)}>
-              Ver resultados
+              {t.tips.filters.showResults}
             </Button>
             <Button variant="ghost" fullWidth onClick={clearAll}>
-              Limpiar
+              {t.tips.filters.clear}
             </Button>
           </div>
         </Sheet>
@@ -88,7 +89,7 @@ export function TipsFiltersBar({ filters, restaurants, staff }: TipsFiltersBarPr
         {active > 0 ? (
           <div className="mt-3">
             <Button variant="ghost" size="sm" onClick={clearAll}>
-              Limpiar filtros
+              {t.tips.filters.clearAll}
             </Button>
           </div>
         ) : null}

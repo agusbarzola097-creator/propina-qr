@@ -2,14 +2,15 @@
 
 import type { Restaurant } from '@propina/bff-contract';
 import { useRouter } from 'next/navigation';
+import { t } from '@/i18n';
 import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { Select } from '@/shared/ui/select';
-import { staffFiltersHref, type StaffFilters, type StatusFilter } from './lib/staff-filters';
+import { staffFiltersHref, type StaffFilters, type StatusFilter } from '../lib/staff-filters';
 
 const STATUS_OPTIONS = [
-  { value: 'activos', label: 'Activos' },
-  { value: 'inactivos', label: 'Inactivos' },
-  { value: 'todos', label: 'Todos' },
+  { value: 'activos', label: t.staff.filters.active },
+  { value: 'inactivos', label: t.staff.filters.inactive },
+  { value: 'todos', label: t.staff.filters.all },
 ] as const;
 
 interface StaffListFiltersProps {
@@ -26,11 +27,11 @@ export function StaffListFilters({ filters, restaurants }: StaffListFiltersProps
       <div className="md:w-72">
         <Select
           id="staff-restaurant"
-          label="Local"
+          label={t.staff.filters.restaurant}
           value={filters.restaurantId ?? ''}
           onChange={(event) => go({ ...filters, restaurantId: event.target.value || undefined })}
         >
-          <option value="">Todos los locales</option>
+          <option value="">{t.staff.filters.allRestaurants}</option>
           {restaurants.map((restaurant) => (
             <option key={restaurant.id} value={restaurant.id}>
               {restaurant.name}
@@ -39,7 +40,7 @@ export function StaffListFilters({ filters, restaurants }: StaffListFiltersProps
         </Select>
       </div>
       <SegmentedControl<StatusFilter>
-        label="Estado"
+        label={t.staff.filters.status}
         options={STATUS_OPTIONS}
         value={filters.status}
         onChange={(status) => go({ ...filters, status })}

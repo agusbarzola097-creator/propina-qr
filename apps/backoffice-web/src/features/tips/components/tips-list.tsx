@@ -1,4 +1,5 @@
 import type { AdminTip } from '@propina/bff-contract';
+import { t } from '@/i18n';
 import { formatDateTime } from '@/shared/format/dates';
 import { formatArs } from '@/shared/format/money';
 import { ListGroup, ListRow } from '@/shared/ui/list-row';
@@ -30,12 +31,12 @@ function TipTable({ tips }: { tips: readonly AdminTip[] }) {
   return (
     <Table>
       <TableHead>
-        <Th>Fecha</Th>
-        <Th>Persona</Th>
-        <Th>Local</Th>
-        <Th align="right">Monto</Th>
-        <Th>Estado</Th>
-        <Th>Mensaje</Th>
+        <Th>{t.tips.columns.date}</Th>
+        <Th>{t.tips.columns.person}</Th>
+        <Th>{t.tips.columns.restaurant}</Th>
+        <Th align="right">{t.tips.columns.amount}</Th>
+        <Th>{t.tips.columns.status}</Th>
+        <Th>{t.tips.columns.message}</Th>
       </TableHead>
       <tbody>
         {tips.map((tip) => (
@@ -57,7 +58,7 @@ function TipTable({ tips }: { tips: readonly AdminTip[] }) {
                   </p>
                 ) : null}
                 {tip.payerName ? (
-                  <p className="truncate text-ink-subtle">de {tip.payerName}</p>
+                  <p className="truncate text-ink-subtle">{t.tips.fromPayer(tip.payerName)}</p>
                 ) : null}
               </div>
             </Td>

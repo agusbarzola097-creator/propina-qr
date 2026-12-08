@@ -1,4 +1,5 @@
-import { dateOnlySchema } from '@propina/bff-contract';
+import { t } from '@/i18n';
+import { isAcceptedDate } from '@/shared/format/dates';
 import { firstParam, type RawSearchParams } from '@/shared/url/search-params';
 import { summaryHref } from './routes';
 
@@ -11,29 +12,7 @@ export const PRESETS = ['este-mes', 'mes-pasado', 'ultimos-7', 'hoy'] as const;
 export type Preset = (typeof PRESETS)[number];
 export type PeriodChoice = Preset | 'elegir';
 
-export const PRESET_LABEL: Record<PeriodChoice, string> = {
-  'este-mes': 'Este mes',
-  'mes-pasado': 'Mes pasado',
-  'ultimos-7': 'Últimos 7 días',
-  hoy: 'Hoy',
-  elegir: 'Elegir fechas',
-};
-
 const DAYS_IN_LAST_WEEK = 7;
-const MONTHS = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
 
 interface Ymd {
   readonly year: number;
@@ -85,15 +64,7 @@ export function presetRange(preset: Preset, today: string): DateRange {
 export function resolvePeriod(raw: RawSearchParams, today: string): DateRange {
   const from = firstParam(raw, 'desde');
   const to = firstParam(raw, 'hasta');
-  if (
-    from &&
-    to &&
-    dateOnlySchema.safeParse(from).success &&
-    dateOnlySchema.safeParse(to).success &&
-    from <= to
-  ) {
-    return { from, to };
-  }
+  if (isAcceptedDate(from) && isAcceptedDate(to) && from <= to) return { from, to };
   return presetRange('este-mes', today);
 }
 
@@ -106,6 +77,17 @@ export function choiceFor(range: DateRange, today: string): PeriodChoice {
   return match ?? 'elegir';
 }
 
+export type PeriodDraft =
+  | { readonly kind: 'incomplete' }
+  | { readonly kind: 'reversed' }
+  | { readonly kind: 'valid'; readonly range: DateRange };
+
+/** What the two date inputs hold: nothing to apply yet, a Hasta before Desde, or a range. */
+export function checkPeriodDraft(from: string, to: string): PeriodDraft {
+  if (!isAcceptedDate(from) || !isAcceptedDate(to)) return { kind: 'incomplete' };
+  return from <= to ? { kind: 'valid', range: { from, to } } : { kind: 'reversed' };
+}
+
 export function summaryPeriodHref(range: DateRange): string {
   return `${summaryHref}?desde=${range.from}&hasta=${range.to}`;
 }
@@ -114,12 +96,14 @@ export function summaryPeriodHref(range: DateRange): string {
 export function describeRange({ from, to }: DateRange): string {
   const start = parseYmd(from);
   const end = parseYmd(to);
-  const monthName = (value: Ymd) => MONTHS[value.month - 1];
-  const endText = `${end.day} de ${monthName(end)} de ${end.year}`;
+  const { months, of, until } = t.summary;
+  const monthName = (value: Ymd) => months[value.month - 1];
+  const endText = `${end.day} ${of} ${monthName(end)} ${of} ${end.year}`;
   if (from === to) return endText;
   if (start.year !== end.year) {
-    return `${start.day} de ${monthName(start)} de ${start.year} al ${endText}`;
+    return `${start.day} ${of} ${monthName(start)} ${of} ${start.year} ${until} ${endText}`;
   }
-  if (start.month !== end.month) return `${start.day} de ${monthName(start)} al ${endText}`;
-  return `${start.day} al ${endText}`;
+  if (start.month !== end.month)
+    return `${start.day} ${of} ${monthName(start)} ${until} ${endText}`;
+  return `${start.day} ${until} ${endText}`;
 }

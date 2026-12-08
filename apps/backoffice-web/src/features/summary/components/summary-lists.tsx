@@ -1,10 +1,10 @@
 import type { Summary } from '@propina/bff-contract';
 import type { ReactNode } from 'react';
+import { t } from '@/i18n';
 import { formatArs } from '@/shared/format/money';
 import { Badge } from '@/shared/ui/badge';
 import { ListGroup, ListRow } from '@/shared/ui/list-row';
 import { Table, TableHead, TableRow, Td, Th } from '@/shared/ui/table';
-import { tipCount } from './lib/labels';
 
 const amount = (cents: number) => (
   <span className="font-semibold tabular-nums">{formatArs(cents)}</span>
@@ -21,7 +21,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function ByRestaurant({ rows }: { rows: Summary['byRestaurant'] }) {
   return (
-    <Section title="Por local">
+    <Section title={t.summary.byRestaurant}>
       <div className="lg:hidden">
         <ListGroup>
           {rows.map((row) => (
@@ -31,7 +31,7 @@ function ByRestaurant({ rows }: { rows: Summary['byRestaurant'] }) {
               trailing={amount(row.totalCents)}
             >
               <p className="truncate font-semibold">{row.restaurant.name}</p>
-              <p className="text-sm">{tipCount(row.approvedCount)}</p>
+              <p className="text-sm">{t.summary.tipCount(row.approvedCount)}</p>
             </ListRow>
           ))}
         </ListGroup>
@@ -39,9 +39,9 @@ function ByRestaurant({ rows }: { rows: Summary['byRestaurant'] }) {
       <div className="hidden lg:block">
         <Table>
           <TableHead>
-            <Th>Local</Th>
-            <Th align="right">Propinas</Th>
-            <Th align="right">Total</Th>
+            <Th>{t.summary.columns.restaurant}</Th>
+            <Th align="right">{t.summary.columns.tips}</Th>
+            <Th align="right">{t.summary.columns.total}</Th>
           </TableHead>
           <tbody>
             {rows.map((row) => (
@@ -59,9 +59,9 @@ function ByRestaurant({ rows }: { rows: Summary['byRestaurant'] }) {
 }
 
 function ByStaff({ rows }: { rows: Summary['byStaff'] }) {
-  const inactive = <Badge tone="neutral">Inactivo</Badge>;
+  const inactive = <Badge tone="neutral">{t.common.inactive}</Badge>;
   return (
-    <Section title="Por persona">
+    <Section title={t.summary.byStaff}>
       <div className="lg:hidden">
         <ListGroup>
           {rows.map((row) => (
@@ -75,7 +75,7 @@ function ByStaff({ rows }: { rows: Summary['byStaff'] }) {
                 {row.staff.active ? null : inactive}
               </p>
               <p className="truncate text-sm">
-                {row.restaurant.name} · {tipCount(row.approvedCount)}
+                {row.restaurant.name} · {t.summary.tipCount(row.approvedCount)}
               </p>
             </ListRow>
           ))}
@@ -84,10 +84,10 @@ function ByStaff({ rows }: { rows: Summary['byStaff'] }) {
       <div className="hidden lg:block">
         <Table>
           <TableHead>
-            <Th>Persona</Th>
-            <Th>Local</Th>
-            <Th align="right">Propinas</Th>
-            <Th align="right">Total</Th>
+            <Th>{t.summary.columns.person}</Th>
+            <Th>{t.summary.columns.restaurant}</Th>
+            <Th align="right">{t.summary.columns.tips}</Th>
+            <Th align="right">{t.summary.columns.total}</Th>
           </TableHead>
           <tbody>
             {rows.map((row) => (

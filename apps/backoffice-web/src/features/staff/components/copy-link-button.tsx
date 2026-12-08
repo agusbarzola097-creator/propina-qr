@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { t } from '@/i18n';
 import { Button } from '@/shared/ui/button';
 
 const FEEDBACK_MS = 2000;
@@ -25,7 +26,7 @@ export function CopyLinkButton({ text }: { text: string }) {
 
   return (
     <Button variant="ghost" size="sm" onClick={() => void copy()}>
-      <span aria-live="polite">{copied ? 'Copiado' : 'Copiar link'}</span>
+      <span aria-live="polite">{copied ? t.staff.qr.copied : t.staff.qr.copyLink}</span>
     </Button>
   );
 }

@@ -1,14 +1,12 @@
 'use client';
 
 import type { Restaurant, Staff } from '@propina/bff-contract';
-import { DateField } from '@/shared/ui/date-field';
+import { t } from '@/i18n';
 import { Select } from '@/shared/ui/select';
-import { personOptions, restaurantChangePatch } from './lib/filter-options';
-import type { TipsFilterPatch, TipsFilters } from './lib/tips-filters';
-import { ESTADO_LABEL, ESTADOS, type Estado } from './lib/tip-status';
-
-const RANGE_ERROR = 'Tiene que ser igual o posterior a Desde.';
-
+import { personOptions, restaurantChangePatch } from '../lib/filter-options';
+import type { TipsFilterPatch, TipsFilters } from '../lib/tips-filters';
+import { estadoLabel, ESTADOS, type Estado } from '../lib/tip-status';
+import { FilterDateField } from './filter-date-field';
 interface FilterFieldsProps {
   readonly idPrefix: string;
   readonly values: TipsFilters;
@@ -30,13 +28,13 @@ export function FilterFields({
     <>
       <Select
         id={`${idPrefix}-restaurant`}
-        label="Local"
+        label={t.tips.filters.restaurant}
         value={values.restaurantId ?? ''}
         onChange={(event) =>
           onChange(restaurantChangePatch(staff, values.staffId, event.target.value || undefined))
         }
       >
-        <option value="">Todos los locales</option>
+        <option value="">{t.tips.filters.allRestaurants}</option>
         {restaurants.map((restaurant) => (
           <option key={restaurant.id} value={restaurant.id}>
             {restaurant.name}
@@ -45,11 +43,11 @@ export function FilterFields({
       </Select>
       <Select
         id={`${idPrefix}-staff`}
-        label="Persona"
+        label={t.tips.filters.person}
         value={values.staffId ?? ''}
         onChange={(event) => onChange({ staffId: event.target.value || undefined })}
       >
-        <option value="">Todas las personas</option>
+        <option value="">{t.tips.filters.allPeople}</option>
         {personOptions(staff, values.restaurantId).map((person) => (
           <option key={person.id} value={person.id}>
             {person.label}
@@ -58,32 +56,32 @@ export function FilterFields({
       </Select>
       <Select
         id={`${idPrefix}-estado`}
-        label="Estado"
+        label={t.tips.filters.status}
         value={values.estado ?? ''}
         onChange={(event) =>
           onChange({ estado: (event.target.value || undefined) as Estado | undefined })
         }
       >
-        <option value="">Todos</option>
+        <option value="">{t.tips.filters.allStatuses}</option>
         {ESTADOS.map((estado) => (
           <option key={estado} value={estado}>
-            {ESTADO_LABEL[estado]}
+            {estadoLabel(estado)}
           </option>
         ))}
       </Select>
-      <DateField
+      <FilterDateField
         id={`${idPrefix}-from`}
-        label="Desde"
-        value={values.from ?? ''}
-        onChange={(event) => onChange({ from: event.target.value || undefined })}
+        label={t.tips.filters.from}
+        value={values.from}
+        onCommit={(from) => onChange({ from })}
       />
-      <DateField
+      <FilterDateField
         id={`${idPrefix}-to`}
-        label="Hasta"
+        label={t.tips.filters.to}
         min={values.from}
-        value={values.to ?? ''}
-        onChange={(event) => onChange({ to: event.target.value || undefined })}
-        error={rangeInvalid ? RANGE_ERROR : undefined}
+        value={values.to}
+        onCommit={(to) => onChange({ to })}
+        error={rangeInvalid ? t.tips.filters.rangeError : undefined}
       />
     </>
   );

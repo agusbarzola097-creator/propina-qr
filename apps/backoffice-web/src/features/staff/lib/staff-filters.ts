@@ -35,6 +35,15 @@ export function staffFiltersHref(filters: StaffFilters): string {
   return query ? `${staffListHref}?${query}` : staffListHref;
 }
 
+/**
+ * "Ver todo el personal" clears the filters back to the default view. When the screen already
+ * is the default view that would change nothing, so it widens to everyone instead.
+ */
+export function showAllStaffHref(filters: StaffFilters): string {
+  const isDefaultView = !filters.restaurantId && filters.status === DEFAULT_STATUS;
+  return staffFiltersHref({ status: isDefaultView ? 'todos' : DEFAULT_STATUS });
+}
+
 export function hasStaffFilters(filters: StaffFilters): boolean {
   return Boolean(filters.restaurantId) || filters.status !== 'todos';
 }

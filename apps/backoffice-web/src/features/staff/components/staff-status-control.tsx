@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { t } from '@/i18n';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
-import { useStaffActivation } from './use-staff-activation';
+import { useStaffActivation } from '../hooks/use-staff-activation';
 
 interface StaffStatusControlProps {
   readonly staffId: string;
@@ -35,10 +36,10 @@ export function StaffStatusControl({
         <Button
           fullWidth={fullWidth}
           pending={pending}
-          pendingLabel="Reactivando…"
+          pendingLabel={t.staff.activation.reactivating}
           onClick={() => void setActive(true)}
         >
-          Reactivar
+          {t.staff.activation.reactivate}
         </Button>
       </div>
     );
@@ -47,13 +48,14 @@ export function StaffStatusControl({
   return (
     <>
       <Button variant="secondary" fullWidth={fullWidth} onClick={() => setConfirming(true)}>
-        Desactivar
+        {t.staff.activation.deactivate}
       </Button>
-      <Dialog open={confirming} onClose={close} title={`¿Desactivar a ${displayName}?`}>
-        <p className="mb-6 text-base text-ink-muted">
-          Su QR deja de aceptar propinas. Las propinas anteriores se conservan y podés volver a
-          activar su QR cuando quieras.
-        </p>
+      <Dialog
+        open={confirming}
+        onClose={close}
+        title={t.staff.activation.confirmTitle(displayName)}
+      >
+        <p className="mb-6 text-base text-ink-muted">{t.staff.activation.confirmBody}</p>
         {error ? (
           <div className="mb-4">
             <Alert tone="danger">{error}</Alert>
@@ -64,15 +66,15 @@ export function StaffStatusControl({
             variant="danger"
             fullWidth
             pending={pending}
-            pendingLabel="Desactivando…"
+            pendingLabel={t.staff.activation.deactivating}
             onClick={async () => {
               if (await setActive(false)) close();
             }}
           >
-            Desactivar
+            {t.staff.activation.deactivate}
           </Button>
           <Button variant="secondary" fullWidth onClick={close}>
-            Cancelar
+            {t.common.cancel}
           </Button>
         </div>
       </Dialog>

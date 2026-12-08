@@ -13,8 +13,31 @@ describe('safeReturnPath', () => {
     '',
     '/login',
     '/login?motivo=x',
+    '/login#x',
+    '/\t/evil.com',
+    '/\n/evil.com',
+    '/\r/evil.com',
+    '/\t\t//evil.com',
+    '\t/evil.com',
+    ' /evil.com',
+    '/a\\b',
+    '/%09/evil.com',
+    '/%0a/evil.com',
+    '/%0D/evil.com',
+    '/%2F/evil.com',
+    '/%2f%2fevil.com',
+    '/%5Cevil.com',
+    '/%5cevil.com',
   ])('drops %j', (value) => {
     expect(safeReturnPath(value)).toBeUndefined();
+  });
+
+  it('keeps a path with encoded characters that stay on the site', () => {
+    expect(safeReturnPath('/personal/a%20b?x=%2F')).toBe('/personal/a%20b?x=%2F');
+  });
+
+  it('keeps a value that does not decode, since it stays a path', () => {
+    expect(safeReturnPath('/a%E0%A4%A')).toBe('/a%E0%A4%A');
   });
 
   it('drops a missing value', () => {

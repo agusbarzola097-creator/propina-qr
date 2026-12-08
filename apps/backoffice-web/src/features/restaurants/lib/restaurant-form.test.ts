@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { t } from '@/i18n';
 import { BffError } from '@/shared/bff/error';
-import {
-  describeSaveFailure,
-  SAVE_FAILED,
-  toRestaurantBody,
-  validateRestaurantForm,
-} from './restaurant-form';
+import { describeSaveFailure, toRestaurantBody, validateRestaurantForm } from './restaurant-form';
 
 describe('validateRestaurantForm', () => {
   it('requires name and address, ignoring blanks', () => {
@@ -42,12 +38,15 @@ describe('describeSaveFailure', () => {
   it.each([new BffError(500, 'INTERNAL_ERROR'), new BffError(502, 'UPSTREAM_UNAVAILABLE')])(
     'shows the generic alert for %s',
     (error) => {
-      expect(describeSaveFailure(error)).toEqual({ fieldErrors: {}, formError: SAVE_FAILED });
+      expect(describeSaveFailure(error)).toEqual({
+        fieldErrors: {},
+        formError: t.common.saveFailed,
+      });
     },
   );
 
   it('falls back to the alert when no detail names a known field', () => {
     const error = new BffError(400, 'VALIDATION_ERROR', { details: [{ path: 'x', message: 'y' }] });
-    expect(describeSaveFailure(error).formError).toBe(SAVE_FAILED);
+    expect(describeSaveFailure(error).formError).toBe(t.common.saveFailed);
   });
 });

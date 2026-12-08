@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
@@ -9,7 +11,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
 
 export function SkeletonRows({ count = 5 }: { count?: number }) {
   return (
-    <div role="status" aria-label="Cargando" className="flex flex-col gap-3">
+    <div role="status" aria-label={t.common.loading} className="flex flex-col gap-3">
       {Array.from({ length: count }, (_, index) => (
         <Skeleton key={index} className="h-16 rounded-card" />
       ))}

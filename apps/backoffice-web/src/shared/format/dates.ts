@@ -1,3 +1,5 @@
+import { dateOnlySchema } from '@propina/bff-contract';
+
 export const TIME_ZONE = 'America/Argentina/Buenos_Aires';
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
@@ -33,4 +35,12 @@ export function formatDateTime(iso: string): string {
 export function dayInBuenosAires(now: Date): string {
   const p = partsOf(DAY_FORMAT, now);
   return `${p.year}-${p.month}-${p.day}`;
+}
+
+/** Earliest day the api accepts in a date filter; anything before is a 400. */
+export const MIN_DATE = '1900-01-01';
+
+/** A complete `YYYY-MM-DD` the api accepts: real calendar day, not before `MIN_DATE`. */
+export function isAcceptedDate(value: string | undefined): value is string {
+  return value !== undefined && dateOnlySchema.safeParse(value).success && value >= MIN_DATE;
 }

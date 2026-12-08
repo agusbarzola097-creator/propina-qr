@@ -1,4 +1,5 @@
 import type { TipStatus } from '@propina/bff-contract';
+import { t } from '@/i18n';
 
 export type BadgeTone = 'success' | 'danger' | 'neutral';
 
@@ -14,12 +15,9 @@ export type Estado = keyof typeof STATUS_BY_ESTADO;
 
 export const ESTADOS = Object.keys(STATUS_BY_ESTADO) as Estado[];
 
-export const ESTADO_LABEL: Record<Estado, string> = {
-  aprobada: 'Aprobada',
-  pendiente: 'Pendiente',
-  rechazada: 'Rechazada',
-  vencida: 'Vencida',
-};
+export function estadoLabel(estado: Estado): string {
+  return t.tips.status[STATUS_BY_ESTADO[estado]];
+}
 
 const TONE_BY_STATUS: Record<TipStatus, BadgeTone> = {
   approved: 'success',
@@ -28,13 +26,6 @@ const TONE_BY_STATUS: Record<TipStatus, BadgeTone> = {
   expired: 'neutral',
 };
 
-const LABEL_BY_STATUS: Record<TipStatus, string> = {
-  approved: 'Aprobada',
-  pending: 'Pendiente',
-  rejected: 'Rechazada',
-  expired: 'Vencida',
-};
-
 export function statusBadge(status: TipStatus): { label: string; tone: BadgeTone } {
-  return { label: LABEL_BY_STATUS[status], tone: TONE_BY_STATUS[status] };
+  return { label: t.tips.status[status], tone: TONE_BY_STATUS[status] };
 }

@@ -44,9 +44,25 @@ describe('parseTipsFilters', () => {
     });
   });
 
-  it.each(['0', '-2', 'x', '1.5', ''])('falls back to page 1 for pagina=%j', (pagina) => {
-    expect(parseTipsFilters({ pagina }).page).toBe(1);
+  it.each(['0', '-2', 'x', '1.5', '', '100001', '99999999999999999999'])(
+    'falls back to page 1 for pagina=%j',
+    (pagina) => {
+      expect(parseTipsFilters({ pagina }).page).toBe(1);
+    },
+  );
+
+  it('keeps the largest page', () => {
+    expect(parseTipsFilters({ pagina: '100000' }).page).toBe(100000);
   });
+
+  it.each(['0002-07-12', '0202-07-12', '1899-12-31', '20261-01-01'])(
+    'drops desde and hasta the api would reject (%s)',
+    (date) => {
+      const filters = parseTipsFilters({ desde: date, hasta: date });
+      expect(filters.from).toBeUndefined();
+      expect(filters.to).toBeUndefined();
+    },
+  );
 
   it('drops invalid ids, states and dates', () => {
     const filters = parseTipsFilters({

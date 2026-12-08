@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { choiceFor, describeRange, presetRange, resolvePeriod, summaryPeriodHref } from './period';
+import {
+  checkPeriodDraft,
+  choiceFor,
+  describeRange,
+  presetRange,
+  resolvePeriod,
+  summaryPeriodHref,
+} from './period';
 
 const TODAY = '2026-12-07';
 
@@ -44,6 +51,8 @@ describe('resolvePeriod', () => {
     { desde: '2026-11-09', hasta: '2026-11-03' },
     { desde: 'x', hasta: 'y' },
     { desde: '2026-02-31', hasta: '2026-03-01' },
+    { desde: '0002-07-12', hasta: '2026-03-01' },
+    { desde: '1899-12-31', hasta: '2026-03-01' },
   ])('defaults to this month for %j', (raw) => {
     expect(resolvePeriod(raw, TODAY)).toEqual({ from: '2026-12-01', to: '2026-12-31' });
   });
@@ -76,5 +85,28 @@ describe('summaryPeriodHref', () => {
     expect(summaryPeriodHref({ from: '2026-12-01', to: '2026-12-31' })).toBe(
       '/resumen?desde=2026-12-01&hasta=2026-12-31',
     );
+  });
+});
+
+describe('checkPeriodDraft', () => {
+  it('is a range when both dates are complete and in order', () => {
+    expect(checkPeriodDraft('2026-11-03', '2026-11-09')).toEqual({
+      kind: 'valid',
+      range: { from: '2026-11-03', to: '2026-11-09' },
+    });
+    expect(checkPeriodDraft('2026-11-03', '2026-11-03').kind).toBe('valid');
+  });
+
+  it('is reversed, not incomplete, when Hasta comes before Desde', () => {
+    expect(checkPeriodDraft('2026-11-09', '2026-11-03')).toEqual({ kind: 'reversed' });
+  });
+
+  it.each([
+    ['', '2026-11-03'],
+    ['2026-11-03', ''],
+    ['0002-11-03', '2026-11-09'],
+    ['2026-11-03', '0202-11-09'],
+  ])('is incomplete while a date is missing or half-typed (%j, %j)', (from, to) => {
+    expect(checkPeriodDraft(from, to)).toEqual({ kind: 'incomplete' });
   });
 });

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { Button } from './button';
 
 interface PaginationProps {
@@ -13,11 +14,11 @@ export function Pagination({ page, pageSize, total, previousHref, nextHref }: Pa
   const last = Math.min(page * pageSize, total);
   return (
     <nav
-      aria-label="Paginación"
+      aria-label={t.pagination.label}
       className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
     >
       <p className="text-sm text-ink-muted" aria-live="polite">
-        {first}–{last} de {total}
+        {t.pagination.range(first, last, total)}
       </p>
       <div className="flex gap-3 md:gap-2">
         <Button
@@ -27,7 +28,7 @@ export function Pagination({ page, pageSize, total, previousHref, nextHref }: Pa
           href={previousHref}
           disabled={!previousHref}
         >
-          Anterior
+          {t.pagination.previous}
         </Button>
         <Button
           variant="secondary"
@@ -36,7 +37,7 @@ export function Pagination({ page, pageSize, total, previousHref, nextHref }: Pa
           href={nextHref}
           disabled={!nextHref}
         >
-          Siguiente
+          {t.pagination.next}
         </Button>
       </div>
     </nav>

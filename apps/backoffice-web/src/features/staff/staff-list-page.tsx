@@ -1,17 +1,21 @@
 import { listRestaurants } from '@/features/restaurants/lib/restaurants.server';
 import { newRestaurantHref } from '@/features/restaurants/lib/routes';
+import { t } from '@/i18n';
 import { Button } from '@/shared/ui/button';
 import { StaffIcon } from '@/shared/ui/icons';
 import { PageHeader } from '@/shared/ui/page-header';
 import { StateMessage } from '@/shared/ui/state-message';
 import type { RawSearchParams } from '@/shared/url/search-params';
-import { newStaffHref, staffListHref } from './lib/routes';
-import { activeFlag, hasStaffFilters, parseStaffFilters } from './lib/staff-filters';
+import { StaffList } from './components/staff-list';
+import { StaffListFilters } from './components/staff-list-filters';
+import { newStaffHref } from './lib/routes';
+import {
+  activeFlag,
+  hasStaffFilters,
+  parseStaffFilters,
+  showAllStaffHref,
+} from './lib/staff-filters';
 import { listStaff } from './lib/staff.server';
-import { StaffList } from './staff-list';
-import { StaffListFilters } from './staff-list-filters';
-
-const SHOW_ALL_HREF = `${staffListHref}?estado=todos`;
 
 export async function StaffListPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   const filters = parseStaffFilters(await searchParams);
@@ -22,12 +26,12 @@ export async function StaffListPage({ searchParams }: { searchParams: Promise<Ra
 
   const header = (
     <PageHeader
-      title="Personal"
+      title={t.staff.title}
       action={
         restaurants.length > 0 ? (
           <Button href={newStaffHref}>
-            <span className="md:hidden">Agregar</span>
-            <span className="hidden md:inline">Agregar persona</span>
+            <span className="md:hidden">{t.staff.addShort}</span>
+            <span className="hidden md:inline">{t.staff.addLong}</span>
           </Button>
         ) : undefined
       }
@@ -40,10 +44,10 @@ export async function StaffListPage({ searchParams }: { searchParams: Promise<Ra
         {header}
         <StateMessage
           icon={<StaffIcon className="size-8" />}
-          title="Primero creá un local"
-          action={<Button href={newRestaurantHref}>Crear local</Button>}
+          title={t.staff.needRestaurantTitle}
+          action={<Button href={newRestaurantHref}>{t.staff.createRestaurant}</Button>}
         >
-          Cada persona pertenece a un local.
+          {t.staff.needRestaurantBody}
         </StateMessage>
       </>
     );
@@ -65,10 +69,10 @@ async function EmptyStaff({ filters }: { filters: ReturnType<typeof parseStaffFi
     return (
       <StateMessage
         icon={<StaffIcon className="size-8" />}
-        title="No hay personas con estos filtros"
+        title={t.staff.noMatchTitle}
         action={
-          <Button variant="ghost" href={SHOW_ALL_HREF}>
-            Ver todo el personal
+          <Button variant="ghost" href={showAllStaffHref(filters)}>
+            {t.staff.showAll}
           </Button>
         }
       />
@@ -77,8 +81,8 @@ async function EmptyStaff({ filters }: { filters: ReturnType<typeof parseStaffFi
   return (
     <StateMessage
       icon={<StaffIcon className="size-8" />}
-      title="Todavía no hay personal"
-      action={<Button href={newStaffHref}>Agregar persona</Button>}
+      title={t.staff.emptyTitle}
+      action={<Button href={newStaffHref}>{t.staff.addLong}</Button>}
     />
   );
 }

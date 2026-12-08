@@ -1,4 +1,5 @@
 import type { Staff } from '@propina/bff-contract';
+import { t } from '@/i18n';
 import type { TipsFilterPatch } from './tips-filters';
 
 export interface PersonOption {
@@ -12,7 +13,7 @@ export function personOptions(staff: readonly Staff[], restaurantId?: string): P
     .filter((person) => !restaurantId || person.restaurant.id === restaurantId)
     .map((person) => ({
       id: person.id,
-      label: person.active ? person.displayName : `${person.displayName} (inactivo)`,
+      label: person.active ? person.displayName : t.tips.filters.inactivePerson(person.displayName),
     }));
 }
 

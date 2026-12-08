@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { t } from '@/i18n';
 import { BrandMark } from './brand-mark';
 import { NavLinks, type NavItem } from './nav-links';
 
@@ -23,7 +24,7 @@ export function AppShell({ items, adminEmail, signOut, children }: AppShellProps
         <div className="px-3 pt-2">
           <BrandMark />
         </div>
-        <nav aria-label="Principal" className="flex-1">
+        <nav aria-label={t.common.mainNavigation} className="flex-1">
           <NavLinks items={items} layout="sidebar" />
         </nav>
         <div className="flex flex-col gap-2">
@@ -37,7 +38,7 @@ export function AppShell({ items, adminEmail, signOut, children }: AppShellProps
       </main>
 
       <nav
-        aria-label="Principal"
+        aria-label={t.common.mainNavigation}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-bar lg:hidden"
       >
         <NavLinks items={items} layout="tabs" />

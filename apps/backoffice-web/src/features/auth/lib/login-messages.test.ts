@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { t } from '@/i18n';
 import { BffError } from '@/shared/bff/error';
-import {
-  describeLoginFailure,
-  INVALID_CREDENTIALS,
-  LOGIN_UNAVAILABLE,
-  tooManyAttempts,
-  validateLogin,
-} from './login-messages';
+import { describeLoginFailure, validateLogin } from './login-messages';
 
 describe('validateLogin', () => {
   it('asks for both fields when empty', () => {
@@ -28,7 +23,7 @@ describe('validateLogin', () => {
 describe('describeLoginFailure', () => {
   it('maps INVALID_CREDENTIALS to the credentials message', () => {
     const failure = describeLoginFailure(new BffError(401, 'INVALID_CREDENTIALS'));
-    expect(failure).toEqual({ kind: 'credentials', message: INVALID_CREDENTIALS });
+    expect(failure).toEqual({ kind: 'credentials', message: t.auth.invalidCredentials });
   });
 
   it('maps 429 to the seconds from Retry-After', () => {
@@ -46,15 +41,17 @@ describe('describeLoginFailure', () => {
   it('treats anything else as unavailable', () => {
     expect(describeLoginFailure(new BffError(502, 'UPSTREAM_UNAVAILABLE'))).toEqual({
       kind: 'unavailable',
-      message: LOGIN_UNAVAILABLE,
+      message: t.auth.loginUnavailable,
     });
     expect(describeLoginFailure(new Error('boom')).kind).toBe('unavailable');
   });
 });
 
-describe('tooManyAttempts', () => {
+describe('tooManyAttempts copy', () => {
   it('writes the seconds, singular for one', () => {
-    expect(tooManyAttempts(30)).toBe('Hiciste muchos intentos. Probá de nuevo en 30 segundos.');
-    expect(tooManyAttempts(1)).toBe('Hiciste muchos intentos. Probá de nuevo en 1 segundo.');
+    expect(t.auth.tooManyAttempts(30)).toBe(
+      'Hiciste muchos intentos. Probá de nuevo en 30 segundos.',
+    );
+    expect(t.auth.tooManyAttempts(1)).toBe('Hiciste muchos intentos. Probá de nuevo en 1 segundo.');
   });
 });

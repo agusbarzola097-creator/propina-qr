@@ -1,68 +1,30 @@
 'use client';
 
 import type { Staff } from '@propina/bff-contract';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import { staffHref } from './lib/routes';
-import {
-  describeStaffSaveFailure,
-  isValidAvatarUrl,
-  previewInitials,
-  toStaffBody,
-  validateStaffForm,
-  type StaffFormErrors,
-} from './lib/staff-form';
-import { createStaff, updateStaff } from './lib/staff.client';
+import { useState } from 'react';
+import { previewInitials } from '../lib/staff-form';
+import { useAvatarPreview } from './use-avatar-preview';
+import { useStaffSubmit } from './use-staff-submit';
 
 export function useStaffForm(staff: Staff | undefined) {
-  const router = useRouter();
-  const [displayName, setDisplayName] = useState(staff?.displayName ?? '');
-  const [restaurantId, setRestaurantId] = useState(staff?.restaurant.id ?? '');
-  const [avatarUrl, setAvatarUrl] = useState(staff?.avatarUrl ?? '');
-  const [fieldErrors, setFieldErrors] = useState<StaffFormErrors>({});
-  const [formError, setFormError] = useState<string>();
-  const [pending, setPending] = useState(false);
-  const [failedImage, setFailedImage] = useState<string>();
+  const [values, setValues] = useState({
+    displayName: staff?.displayName ?? '',
+    restaurantId: staff?.restaurant.id ?? '',
+    avatarUrl: staff?.avatarUrl ?? '',
+  });
+  const submission = useStaffSubmit(staff, values);
+  const preview = useAvatarPreview(values.avatarUrl);
+  const set = (field: keyof typeof values) => (value: string) =>
+    setValues((current) => ({ ...current, [field]: value }));
 
-  const trimmedUrl = avatarUrl.trim();
-  const previewUrl = isValidAvatarUrl(trimmedUrl) ? trimmedUrl : undefined;
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    const values = { displayName, restaurantId, avatarUrl };
-    const errors = validateStaffForm(values);
-    setFieldErrors(errors);
-    setFormError(undefined);
-    if (Object.keys(errors).length > 0) return;
-
-    setPending(true);
-    try {
-      const body = toStaffBody(values);
-      const saved = staff ? await updateStaff(staff.id, body) : await createStaff(body);
-      router.push(staffHref(saved.id));
-      router.refresh();
-    } catch (error) {
-      const failure = describeStaffSaveFailure(error);
-      setFieldErrors(failure.fieldErrors);
-      setFormError(failure.formError);
-      setPending(false);
-    }
-  }
-
+  const unchangedName = staff && values.displayName === staff.displayName;
   return {
-    values: { displayName, restaurantId, avatarUrl },
-    setDisplayName,
-    setRestaurantId,
-    setAvatarUrl,
-    fieldErrors,
-    formError,
-    pending,
-    submit,
-    previewInitials:
-      staff && displayName === staff.displayName ? staff.initials : previewInitials(displayName),
-    previewUrl,
-    imageFailed: previewUrl !== undefined && failedImage === previewUrl,
-    reportImageFailure: () => setFailedImage(previewUrl),
+    values,
+    setDisplayName: set('displayName'),
+    setRestaurantId: set('restaurantId'),
+    setAvatarUrl: set('avatarUrl'),
+    previewInitials: unchangedName ? staff.initials : previewInitials(values.displayName),
+    ...submission,
+    ...preview,
   };
 }

@@ -30,6 +30,7 @@ export function Avatar({ initials, src, size = 40, onImageError }: AvatarProps) 
       <img
         src={src ?? undefined}
         alt=""
+        referrerPolicy="no-referrer"
         onError={() => {
           setFailedSrc(src ?? null);
           onImageError?.();

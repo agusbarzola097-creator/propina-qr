@@ -1,11 +1,11 @@
 import { createStaffBodySchema } from '@propina/bff-contract';
 import { describe, expect, it } from 'vitest';
+import { t } from '@/i18n';
 import { BffError } from '@/shared/bff/error';
 import {
   describeStaffSaveFailure,
   isValidAvatarUrl,
   previewInitials,
-  SAVE_FAILED,
   toStaffBody,
   validateStaffForm,
 } from './staff-form';
@@ -83,6 +83,9 @@ describe('describeStaffSaveFailure', () => {
     new BffError(502, 'UPSTREAM_UNAVAILABLE'),
     new Error('x'),
   ])('shows the generic alert for %s', (error) => {
-    expect(describeStaffSaveFailure(error)).toEqual({ fieldErrors: {}, formError: SAVE_FAILED });
+    expect(describeStaffSaveFailure(error)).toEqual({
+      fieldErrors: {},
+      formError: t.common.saveFailed,
+    });
   });
 });

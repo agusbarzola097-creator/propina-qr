@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { isOutsideBox } from './is-outside-rect';
 
 export interface ModalProps {
   readonly open: boolean;
@@ -31,7 +32,13 @@ export function Modal({ open, onClose, title, children, dialogClassName }: Modal
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        const isBackdropOrPadding = event.target === event.currentTarget;
+        if (
+          isBackdropOrPadding &&
+          isOutsideBox(event, event.currentTarget.getBoundingClientRect())
+        ) {
+          onClose();
+        }
       }}
       className={`${dialogClassName} text-ink backdrop:bg-ink/40`}
     >

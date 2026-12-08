@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { activeFlag, hasStaffFilters, parseStaffFilters, staffFiltersHref } from './staff-filters';
+import {
+  activeFlag,
+  hasStaffFilters,
+  parseStaffFilters,
+  showAllStaffHref,
+  staffFiltersHref,
+} from './staff-filters';
 
 const RESTAURANT = '0b5f2a9e-3c1d-4f7a-9a51-6f0d2b8e4c11';
 
@@ -48,5 +54,17 @@ describe('hasStaffFilters', () => {
     expect(hasStaffFilters({ status: 'todos' })).toBe(false);
     expect(hasStaffFilters({ status: 'activos' })).toBe(true);
     expect(hasStaffFilters({ status: 'todos', restaurantId: RESTAURANT })).toBe(true);
+  });
+});
+
+describe('showAllStaffHref', () => {
+  it('clears the filters back to the default view', () => {
+    expect(showAllStaffHref({ restaurantId: RESTAURANT, status: 'activos' })).toBe('/personal');
+    expect(showAllStaffHref({ status: 'inactivos' })).toBe('/personal');
+    expect(showAllStaffHref({ restaurantId: RESTAURANT, status: 'todos' })).toBe('/personal');
+  });
+
+  it('widens to everyone when already on the default view', () => {
+    expect(showAllStaffHref({ status: 'activos' })).toBe('/personal?estado=todos');
   });
 });

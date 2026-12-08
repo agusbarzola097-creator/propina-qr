@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { listRestaurants } from '@/features/restaurants/lib/restaurants.server';
 import { listStaff } from '@/features/staff/lib/staff.server';
 import { Button } from '@/shared/ui/button';
@@ -6,6 +7,8 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { Pagination } from '@/shared/ui/pagination';
 import { StateMessage } from '@/shared/ui/state-message';
 import type { RawSearchParams } from '@/shared/url/search-params';
+import { TipsFiltersBar } from './components/tips-filters-bar';
+import { TipsList } from './components/tips-list';
 import { tipsHref } from './lib/routes';
 import {
   countActiveFilters,
@@ -14,8 +17,6 @@ import {
   tipsFiltersHref,
 } from './lib/tips-filters';
 import { listTips } from './lib/tips.server';
-import { TipsFiltersBar } from './tips-filters-bar';
-import { TipsList } from './tips-list';
 
 export async function TipsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   const filters = parseTipsFilters(await searchParams);
@@ -29,7 +30,7 @@ export async function TipsPage({ searchParams }: { searchParams: Promise<RawSear
 
   return (
     <>
-      <PageHeader title="Propinas" />
+      <PageHeader title={t.tips.title} />
       <TipsFiltersBar filters={filters} restaurants={restaurants} staff={staff} />
       {result ? <Results filters={filters} result={result} /> : null}
     </>
@@ -48,18 +49,18 @@ function Results({
   if (items.length === 0 && page === 1) {
     if (countActiveFilters(filters) === 0) {
       return (
-        <StateMessage icon={<TipsIcon className="size-8" />} title="Todavía no hay propinas">
-          Cuando alguien deje una propina con un QR, aparece acá.
+        <StateMessage icon={<TipsIcon className="size-8" />} title={t.tips.emptyTitle}>
+          {t.tips.emptyBody}
         </StateMessage>
       );
     }
     return (
       <StateMessage
         icon={<SearchOffIcon className="size-8" />}
-        title="No hay propinas con estos filtros"
+        title={t.tips.noMatchTitle}
         action={
           <Button variant="secondary" href={tipsHref}>
-            Limpiar filtros
+            {t.tips.filters.clearAll}
           </Button>
         }
       />
@@ -67,28 +68,30 @@ function Results({
   }
 
   const lastPage = Math.max(1, Math.ceil(total / pageSize));
+  if (items.length === 0) {
+    return (
+      <StateMessage
+        icon={<SearchOffIcon className="size-8" />}
+        title={t.tips.pastEndTitle}
+        action={
+          <Button variant="secondary" href={tipsFiltersHref({ ...filters, page: lastPage })}>
+            {t.tips.goToLastPage}
+          </Button>
+        }
+      />
+    );
+  }
+
   return (
     <>
       <TipsList tips={items} />
-      {items.length > 0 ? (
-        <Pagination
-          page={page}
-          pageSize={pageSize}
-          total={total}
-          previousHref={page > 1 ? tipsFiltersHref({ ...filters, page: page - 1 }) : undefined}
-          nextHref={page < lastPage ? tipsFiltersHref({ ...filters, page: page + 1 }) : undefined}
-        />
-      ) : (
-        <StateMessage
-          icon={<SearchOffIcon className="size-8" />}
-          title="No hay más propinas"
-          action={
-            <Button variant="secondary" href={tipsFiltersHref({ ...filters, page: lastPage })}>
-              Ir a la última página
-            </Button>
-          }
-        />
-      )}
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        previousHref={page > 1 ? tipsFiltersHref({ ...filters, page: page - 1 }) : undefined}
+        nextHref={page < lastPage ? tipsFiltersHref({ ...filters, page: page + 1 }) : undefined}
+      />
     </>
   );
 }

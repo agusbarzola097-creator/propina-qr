@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { Button } from '@/shared/ui/button';
 import { formatDateTime } from '@/shared/format/dates';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -14,21 +15,21 @@ export async function RestaurantsPage() {
   return (
     <>
       <PageHeader
-        title="Locales"
+        title={t.restaurants.title}
         action={
           <Button href={newRestaurantHref}>
-            <span className="md:hidden">Agregar</span>
-            <span className="hidden md:inline">Agregar local</span>
+            <span className="md:hidden">{t.restaurants.addShort}</span>
+            <span className="hidden md:inline">{t.restaurants.addLong}</span>
           </Button>
         }
       />
       {restaurants.length === 0 ? (
         <StateMessage
           icon={<RestaurantsIcon className="size-8" />}
-          title="Todavía no hay locales"
-          action={<Button href={newRestaurantHref}>Agregar local</Button>}
+          title={t.restaurants.emptyTitle}
+          action={<Button href={newRestaurantHref}>{t.restaurants.addLong}</Button>}
         >
-          Empezá por el primero; después vas a poder sumar a su personal.
+          {t.restaurants.emptyBody}
         </StateMessage>
       ) : (
         <>
@@ -39,7 +40,7 @@ export async function RestaurantsPage() {
                   key={restaurant.id}
                   trailing={
                     <Button variant="ghost" size="sm" href={editRestaurantHref(restaurant.id)}>
-                      Editar
+                      {t.common.edit}
                     </Button>
                   }
                 >
@@ -52,9 +53,9 @@ export async function RestaurantsPage() {
           <div className="hidden lg:block">
             <Table>
               <TableHead>
-                <Th>Nombre</Th>
-                <Th>Dirección</Th>
-                <Th>Creado</Th>
+                <Th>{t.restaurants.columns.name}</Th>
+                <Th>{t.restaurants.columns.address}</Th>
+                <Th>{t.restaurants.columns.created}</Th>
                 <Th />
               </TableHead>
               <tbody>
@@ -67,7 +68,7 @@ export async function RestaurantsPage() {
                     <Td>{formatDateTime(restaurant.createdAt)}</Td>
                     <Td align="right">
                       <Button variant="ghost" size="sm" href={editRestaurantHref(restaurant.id)}>
-                        Editar
+                        {t.common.edit}
                       </Button>
                     </Td>
                   </TableRow>

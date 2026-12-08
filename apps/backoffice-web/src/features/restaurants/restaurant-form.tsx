@@ -2,6 +2,7 @@
 
 import type { Restaurant } from '@propina/bff-contract';
 import { Alert } from '@/shared/ui/alert';
+import { t } from '@/i18n';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import { ADDRESS_MAX, NAME_MAX } from './lib/restaurant-form';
@@ -16,7 +17,7 @@ export function RestaurantForm({ restaurant }: { restaurant?: Restaurant }) {
       {form.formError ? <Alert tone="danger">{form.formError}</Alert> : null}
       <TextField
         id="name"
-        label="Nombre"
+        label={t.restaurants.name}
         maxLength={NAME_MAX}
         autoComplete="off"
         value={form.name}
@@ -25,7 +26,7 @@ export function RestaurantForm({ restaurant }: { restaurant?: Restaurant }) {
       />
       <TextField
         id="address"
-        label="Dirección"
+        label={t.restaurants.address}
         maxLength={ADDRESS_MAX}
         autoComplete="off"
         value={form.address}
@@ -33,11 +34,11 @@ export function RestaurantForm({ restaurant }: { restaurant?: Restaurant }) {
         error={form.fieldErrors.address}
       />
       <div className="flex flex-col gap-3 md:flex-row">
-        <Button type="submit" pending={form.pending} pendingLabel="Guardando…">
-          {restaurant ? 'Guardar' : 'Crear local'}
+        <Button type="submit" pending={form.pending} pendingLabel={t.common.saving}>
+          {restaurant ? t.common.save : t.restaurants.create}
         </Button>
         <Button variant="ghost" href={restaurantsHref}>
-          Cancelar
+          {t.common.cancel}
         </Button>
       </div>
     </form>

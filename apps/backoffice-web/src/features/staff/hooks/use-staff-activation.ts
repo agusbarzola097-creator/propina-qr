@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { SAVE_FAILED } from './lib/staff-form';
-import { updateStaff } from './lib/staff.client';
+import { t } from '@/i18n';
+import { updateStaff } from '../lib/staff.client';
 
 export function useStaffActivation(staffId: string) {
   const router = useRouter();
@@ -18,7 +18,7 @@ export function useStaffActivation(staffId: string) {
       router.refresh();
       return true;
     } catch {
-      setError(SAVE_FAILED);
+      setError(t.common.saveFailed);
       return false;
     } finally {
       setPending(false);

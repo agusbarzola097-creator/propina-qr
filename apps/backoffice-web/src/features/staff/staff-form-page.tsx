@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { listRestaurants } from '@/features/restaurants/lib/restaurants.server';
 import { orNotFound } from '@/shared/bff/error';
 import { Button } from '@/shared/ui/button';
@@ -6,7 +7,7 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { StateMessage } from '@/shared/ui/state-message';
 import { staffListHref } from './lib/routes';
 import { getStaff } from './lib/staff.server';
-import { StaffForm } from './staff-form';
+import { StaffForm } from './components/staff-form';
 
 /** The create form, or the edit form when `staffId` is given. */
 export async function StaffFormPage({ staffId }: { staffId?: string }) {
@@ -14,7 +15,7 @@ export async function StaffFormPage({ staffId }: { staffId?: string }) {
     const restaurants = await listRestaurants();
     return (
       <>
-        <PageHeader title="Agregar persona" />
+        <PageHeader title={t.staff.addTitle} />
         <StaffForm restaurants={restaurants} />
       </>
     );
@@ -28,14 +29,14 @@ export async function StaffFormPage({ staffId }: { staffId?: string }) {
     return (
       <StateMessage
         icon={<StaffIcon className="size-8" />}
-        title="No encontramos a esta persona"
-        action={<Button href={staffListHref}>Volver al listado</Button>}
+        title={t.staff.notFound}
+        action={<Button href={staffListHref}>{t.common.backToList}</Button>}
       />
     );
   }
   return (
     <>
-      <PageHeader title="Editar persona" />
+      <PageHeader title={t.staff.editTitle} />
       <StaffForm key={staff.id} restaurants={restaurants} staff={staff} />
     </>
   );

@@ -1,12 +1,8 @@
+import { t } from '@/i18n';
 import { isBffError } from '@/shared/bff/error';
 
 export const NAME_MAX = 80;
 export const AVATAR_URL_MAX = 500;
-export const SAVE_FAILED = 'No pudimos guardar los cambios. Probá de nuevo.';
-const NAME_REQUIRED = 'Ingresá el nombre.';
-const RESTAURANT_REQUIRED = 'Elegí un local.';
-const AVATAR_INVALID = 'El link tiene que empezar con https://.';
-const RESTAURANT_GONE = 'Ese local ya no existe. Elegí otro.';
 
 export interface StaffFormValues {
   readonly displayName: string;
@@ -32,9 +28,11 @@ export function isValidAvatarUrl(value: string): boolean {
 export function validateStaffForm(values: StaffFormValues): StaffFormErrors {
   const avatarUrl = values.avatarUrl.trim();
   return {
-    ...(values.displayName.trim() === '' ? { displayName: NAME_REQUIRED } : {}),
-    ...(values.restaurantId === '' ? { restaurantId: RESTAURANT_REQUIRED } : {}),
-    ...(avatarUrl !== '' && !isValidAvatarUrl(avatarUrl) ? { avatarUrl: AVATAR_INVALID } : {}),
+    ...(values.displayName.trim() === '' ? { displayName: t.staff.form.nameRequired } : {}),
+    ...(values.restaurantId === '' ? { restaurantId: t.staff.form.restaurantRequired } : {}),
+    ...(avatarUrl !== '' && !isValidAvatarUrl(avatarUrl)
+      ? { avatarUrl: t.staff.form.photoInvalid }
+      : {}),
   };
 }
 
@@ -65,16 +63,16 @@ export interface StaffSaveFailure {
 
 export function describeStaffSaveFailure(error: unknown): StaffSaveFailure {
   if (isBffError(error) && error.code === 'RESTAURANT_NOT_FOUND') {
-    return { fieldErrors: { restaurantId: RESTAURANT_GONE } };
+    return { fieldErrors: { restaurantId: t.staff.form.restaurantGone } };
   }
   if (isBffError(error) && error.code === 'VALIDATION_ERROR') {
     const fieldErrors: { displayName?: string; restaurantId?: string; avatarUrl?: string } = {};
     for (const { path } of error.details) {
-      if (path === 'displayName') fieldErrors.displayName = NAME_REQUIRED;
-      if (path === 'restaurantId') fieldErrors.restaurantId = RESTAURANT_REQUIRED;
-      if (path === 'avatarUrl') fieldErrors.avatarUrl = AVATAR_INVALID;
+      if (path === 'displayName') fieldErrors.displayName = t.staff.form.nameRequired;
+      if (path === 'restaurantId') fieldErrors.restaurantId = t.staff.form.restaurantRequired;
+      if (path === 'avatarUrl') fieldErrors.avatarUrl = t.staff.form.photoInvalid;
     }
     if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
   }
-  return { fieldErrors: {}, formError: SAVE_FAILED };
+  return { fieldErrors: {}, formError: t.common.saveFailed };
 }

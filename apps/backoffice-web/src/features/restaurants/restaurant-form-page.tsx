@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { orNotFound } from '@/shared/bff/error';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -12,7 +13,7 @@ export async function RestaurantFormPage({ restaurantId }: { restaurantId?: stri
   if (!restaurantId) {
     return (
       <>
-        <PageHeader title="Agregar local" />
+        <PageHeader title={t.restaurants.addTitle} />
         <RestaurantForm />
       </>
     );
@@ -23,14 +24,14 @@ export async function RestaurantFormPage({ restaurantId }: { restaurantId?: stri
     return (
       <StateMessage
         icon={<RestaurantsIcon className="size-8" />}
-        title="No encontramos este local"
-        action={<Button href={restaurantsHref}>Volver al listado</Button>}
+        title={t.restaurants.notFound}
+        action={<Button href={restaurantsHref}>{t.common.backToList}</Button>}
       />
     );
   }
   return (
     <>
-      <PageHeader title="Editar local" />
+      <PageHeader title={t.restaurants.editTitle} />
       <RestaurantForm key={restaurant.id} restaurant={restaurant} />
     </>
   );

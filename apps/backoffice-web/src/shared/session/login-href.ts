@@ -1,7 +1,5 @@
 import { SESSION_COOKIE_NAME } from '@propina/bff-contract';
 
-// A backslash after the slash is read as another slash by some browsers.
-const BACKSLASH_PREFIX = '/' + String.fromCharCode(92);
 export const LOGIN_PATH = '/login';
 export const SESSION_EXPIRED_REASON = 'sesion-vencida';
 export const DEFAULT_LANDING_PATH = '/resumen';
@@ -11,12 +9,43 @@ interface LoginHrefOptions {
   readonly returnTo?: string;
 }
 
-// Only same-origin absolute paths are accepted: "//host" and "/\host" would leave the site.
+const PARSE_BASE = 'http://return-path.invalid';
+const BACKSLASH_CODE = 92;
+const LAST_CONTROL_CODE = 31;
+const DELETE_CODE = 127;
+
+// Browsers strip tabs and newlines from a URL and read a backslash as "/", so none may survive.
+function hasUnsafeChar(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= LAST_CONTROL_CODE || code === DELETE_CODE || code === BACKSLASH_CODE) return true;
+  }
+  return false;
+}
+
+function decodedOrSelf(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function isLocalPath(value: string): boolean {
+  if (!value.startsWith('/') || value.startsWith('//') || hasUnsafeChar(value)) return false;
+  try {
+    return new URL(value, PARSE_BASE).origin === PARSE_BASE;
+  } catch {
+    return false;
+  }
+}
+
+// Only same-origin absolute paths are accepted, checked as written and once decoded (the value
+// travels through a query string, and a decoded "/%09/host" would leave the site).
 export function safeReturnPath(value: string | null | undefined): string | undefined {
-  if (!value?.startsWith('/')) return undefined;
-  if (value.startsWith('//') || value.startsWith(BACKSLASH_PREFIX)) return undefined;
-  if (value === LOGIN_PATH || value.startsWith(`${LOGIN_PATH}?`)) return undefined;
-  return value;
+  if (!value || !isLocalPath(value) || !isLocalPath(decodedOrSelf(value))) return undefined;
+  const { pathname } = new URL(value, PARSE_BASE);
+  return pathname === LOGIN_PATH ? undefined : value;
 }
 
 export function loginHref({ expired = false, returnTo }: LoginHrefOptions = {}): string {
