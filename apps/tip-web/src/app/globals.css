@@ -1,2 +1,2 @@
 @import 'tailwindcss';
-@import '../shared/ui/tokens.css';
+@import '@propina/design-tokens/theme.css';
