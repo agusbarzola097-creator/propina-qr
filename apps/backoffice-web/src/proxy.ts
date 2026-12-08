@@ -9,10 +9,11 @@ export function proxy(request: NextRequest) {
   const cookieNames = request.cookies.getAll().map((cookie) => cookie.name);
 
   if (pathname !== LOGIN_PATH && !hasSessionCookie(cookieNames)) {
-    return new Response(null, {
-      status: 307,
-      headers: { location: loginHref({ returnTo: here }) },
-    });
+    const target = request.nextUrl.clone();
+    const [path = '', query = ''] = loginHref({ returnTo: here }).split('?');
+    target.pathname = path;
+    target.search = query ? `?${query}` : '';
+    return NextResponse.redirect(target);
   }
 
   const headers = new Headers(request.headers);
