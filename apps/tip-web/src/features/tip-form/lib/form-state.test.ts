@@ -23,6 +23,14 @@ describe('formReducer', () => {
     expect(edited).toMatchObject({ submitError: undefined, serverRejectedAmount: false });
   });
 
+  it.each([
+    ['message-edited', 'hola'],
+    ['payer-name-edited', 'Ana'],
+  ] as const)('keeps the rejected amount through a %s', (type, value) => {
+    const edited = formReducer(state({ serverRejectedAmount: true }), { type, value });
+    expect(edited.serverRejectedAmount).toBe(true);
+  });
+
   it('keeps the submit error through a message edit', () => {
     const edited = formReducer(state({ submitError: 'network' }), {
       type: 'message-edited',

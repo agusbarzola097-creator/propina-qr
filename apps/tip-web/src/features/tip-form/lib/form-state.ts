@@ -62,9 +62,9 @@ export function formReducer(state: FormState, action: FormAction): FormState {
         submitError: undefined,
       };
     case 'message-edited':
-      return { ...state, message: action.value, serverRejectedAmount: false };
+      return { ...state, message: action.value };
     case 'payer-name-edited':
-      return { ...state, payerName: action.value, serverRejectedAmount: false };
+      return { ...state, payerName: action.value };
     case 'minimum-checked':
       return { ...state, minChecked: true };
     case 'submit-started':

@@ -7,7 +7,7 @@ Qué muestra cada pantalla de tip-web, backoffice-web y mock-pay, en qué estado
 - **tip-web** es una sola pantalla antes del checkout: quién recibe la propina arriba, el monto como un número grande que se escribe (arranca en $0, nada elegido) con tres sugeridos debajo que lo llenan, mensaje y nombre opcionales, y un botón "Pagar propina · $2.000" fijo al pie de la ventana. Con el checkout de mock-pay son dos pantallas, lo que pide el desafío. La pantalla de resultado tiene un estado por cada `status` y uno para "sigue procesando" a los 90 s.
 - **backoffice-web** tiene cuatro destinos, **Resumen**, **Propinas**, **Personal** y **Locales**: barra inferior en el celular y en la tablet, barra lateral desde 1024 px. Cada persona tiene una ficha (`/personal/{id}`) con su QR y la descarga; editar y desactivar salen de ahí.
 - **mock-pay** se ve como otra empresa (índigo, "MockPay", aviso de entorno de prueba) para que el salto al checkout se entienda como "ahora pago en otro lado".
-- **Lo menos seguro**: el resumen muestra las filas en $0 atenuadas en vez de ocultarlas tras un interruptor (la recomendación del arquitecto); y "Intentar de nuevo" en el resultado necesita el `publicCode`, que el contrato hoy no devuelve (ver Abierto).
+- **Lo menos seguro**: el resumen muestra las filas en $0 atenuadas en vez de ocultarlas tras un interruptor (la recomendación del arquitecto); y "Intentar de nuevo" en el resultado necesita el `publicCode`, que el contrato ya devuelve (ver Resuelto).
 
 ## Dónde vive cada cosa
 

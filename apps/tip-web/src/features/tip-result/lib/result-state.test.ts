@@ -42,6 +42,11 @@ describe('resultReducer', () => {
     expect(next).toMatchObject({ view: { kind: 'loading' }, windowOver: false });
   });
 
+  it('retry forgets the previous last check time', () => {
+    const checked: ResultState = { ...processing, lastCheckedAt: new Date(0) };
+    expect(resultReducer(checked, { type: 'retried' }).lastCheckedAt).toBeUndefined();
+  });
+
   it('records the time of a check that found the payment still pending', () => {
     const next = resultReducer(processing, {
       type: 'check-finished',

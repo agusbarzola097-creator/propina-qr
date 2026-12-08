@@ -38,7 +38,7 @@ export function resultReducer(state: ResultState, action: ResultAction): ResultS
     case 'window-over':
       return { ...state, windowOver: true };
     case 'retried':
-      return { ...state, view: { kind: 'loading' }, windowOver: false };
+      return { ...state, view: { kind: 'loading' }, windowOver: false, lastCheckedAt: undefined };
     case 'check-started':
       return { ...state, checking: true };
     case 'check-finished': {
