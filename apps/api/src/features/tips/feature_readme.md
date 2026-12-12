@@ -7,7 +7,7 @@ Dueña de las tablas `tips` y `payment_events` de la api. Se divide en dos subfe
 
 ## Interfaz expuesta
 
-- `createTips({ db, config, tuning? })` (`create-tips.ts`): plugin que registra las dos subfeatures. `tuning` fija el timeout de mock-pay y el intervalo, el umbral y el lease de la conciliación; sin él, `DEFAULT_TIPS_TUNING` (timeout 5 s, intervalo 60 s, umbral 15 min, lease 500 s = 2 × lote de 50 × timeout).
+- `createTips({ db, config, tuning? })` (`create-tips.ts`): plugin que registra las dos subfeatures. `tuning` fija el timeout de mock-pay y el intervalo, el umbral y el lease de la conciliación; sin él, `tuningFromConfig(config)`: timeout 5 s, intervalo y umbral de `RECONCILE_INTERVAL_SECONDS` (60 s por defecto) y `RECONCILE_PENDING_AFTER_SECONDS` (15 min), lease 500 s = 2 × lote de 50 × timeout (no depende del intervalo).
 - `tipsTable`, `paymentEventsTable` (`data/models/`): las tablas, para los joins de solo lectura de `reporting`.
 
 ## Lo que comparten

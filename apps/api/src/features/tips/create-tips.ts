@@ -11,6 +11,8 @@ export type PaymentsConfig = Pick<
   | 'mockPayWebhookSecret'
   | 'webhookNotificationUrl'
   | 'tipWebPublicUrl'
+  | 'reconcileIntervalSeconds'
+  | 'reconcilePendingAfterSeconds'
 >;
 
 export interface TipsTuning {
@@ -19,30 +21,30 @@ export interface TipsTuning {
 }
 
 const SECOND_MS = 1_000;
-const MINUTE_MS = 60 * SECOND_MS;
 
 const PROVIDER_TIMEOUT_MS = 5 * SECOND_MS;
 const RECONCILIATION_BATCH_SIZE = 50;
 // Twice the worst case of one batch (every lookup times out), so a claimed tip is never
-// claimed again by another instance while its batch is still being worked through.
+// claimed again by another instance while its batch is still being worked through. It does
+// not depend on the interval: the scheduler never overlaps runs within an instance.
 const RECONCILIATION_LEASE_MS = 2 * RECONCILIATION_BATCH_SIZE * PROVIDER_TIMEOUT_MS;
 
-// Production values: mock-pay gets 5 s to answer, and reconciliation looks every minute at
-// tips that have been pending for 15.
-export const DEFAULT_TIPS_TUNING: TipsTuning = {
-  providerTimeoutMs: PROVIDER_TIMEOUT_MS,
-  reconciliation: {
-    intervalMs: MINUTE_MS,
-    thresholdMs: 15 * MINUTE_MS,
-    leaseMs: RECONCILIATION_LEASE_MS,
-    batchSize: RECONCILIATION_BATCH_SIZE,
-  },
-};
+export function tuningFromConfig(config: PaymentsConfig): TipsTuning {
+  return {
+    providerTimeoutMs: PROVIDER_TIMEOUT_MS,
+    reconciliation: {
+      intervalMs: config.reconcileIntervalSeconds * SECOND_MS,
+      thresholdMs: config.reconcilePendingAfterSeconds * SECOND_MS,
+      leaseMs: RECONCILIATION_LEASE_MS,
+      batchSize: RECONCILIATION_BATCH_SIZE,
+    },
+  };
+}
 
 export function createTips({
   db,
   config,
-  tuning = DEFAULT_TIPS_TUNING,
+  tuning = tuningFromConfig(config),
 }: {
   db: Database;
   config: PaymentsConfig;

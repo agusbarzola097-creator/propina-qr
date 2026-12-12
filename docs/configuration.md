@@ -23,9 +23,10 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 | `MOCKPAY_WEBHOOK_SECRET` | Secreto. Verificación HMAC del webhook. | `<secreto de webhook de mock-pay>` | `${{mock-pay.MOCKPAY_WEBHOOK_SECRET}}` |
 | `WEBHOOK_NOTIFICATION_URL` | `notification_url` que se manda al crear el pago. | `https://<dominio-del-bff>/webhooks/mock-pay` | `https://${{bff.RAILWAY_PUBLIC_DOMAIN}}/webhooks/mock-pay` |
 | `TIP_WEB_PUBLIC_URL` | Base del `return_url` (`/resultado/{tipId}`). | `https://<dominio-de-tip-web>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}}` |
-| `RECONCILE_INTERVAL_SECONDS` | Frecuencia de la conciliación. | `60` | |
-| `RECONCILE_PENDING_AFTER_SECONDS` | Antigüedad desde la que se concilia un `pending`. | `900` | |
-| `SEED_ADMIN_EMAIL` | Email del admin que crea el seed si no hay ninguno. Por defecto `admin@example.com`. | `admin@example.com` | |
+| `RECONCILE_INTERVAL_SECONDS` | Frecuencia de la conciliación, en segundos (entero, 1 a 3600). Por defecto `60`. | `60` | |
+| `RECONCILE_PENDING_AFTER_SECONDS` | Antigüedad desde la que se concilia un `pending`, en segundos (entero, 1 a 86400). Por defecto `900`. | `900` | |
+| `SEED_ADMIN_EMAIL` | Email del admin que crea el seed si no hay ninguno. | `<email del admin de prueba>` | |
+>>>>>>> origin/main
 | `SEED_ADMIN_PASSWORD` | Secreto. Su contraseña (se guarda solo el hash argon2id). | `<contraseña de prueba>` | |
 
 ## bff
