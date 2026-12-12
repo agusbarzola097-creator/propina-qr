@@ -3,7 +3,13 @@
   "build": {
     "builder": "DOCKERFILE",
     "dockerfilePath": "apps/api/Dockerfile",
-    "watchPatterns": ["/apps/api/**", "/packages/config/**", "/package-lock.json"]
+    "watchPatterns": [
+      "/apps/api/**",
+      "/packages/config/**",
+      "/package.json",
+      "/package-lock.json",
+      "/.dockerignore"
+    ]
   },
   "deploy": {
     "healthcheckPath": "/health",

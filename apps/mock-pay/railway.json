@@ -3,7 +3,13 @@
   "build": {
     "builder": "DOCKERFILE",
     "dockerfilePath": "apps/mock-pay/Dockerfile",
-    "watchPatterns": ["/apps/mock-pay/**", "/packages/config/**", "/package-lock.json"]
+    "watchPatterns": [
+      "/apps/mock-pay/**",
+      "/packages/config/**",
+      "/package.json",
+      "/package-lock.json",
+      "/.dockerignore"
+    ]
   },
   "deploy": {
     "healthcheckPath": "/health",

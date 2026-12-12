@@ -176,6 +176,8 @@ Si una migración falla, el servicio no arranca, el healthcheck nunca pasa y Rai
 
 ## 9. Comprobaciones del primer deploy
 
+La salud se puede comprobar apenas los cinco servicios están en verde. El admin sembrado, el flujo completo y la IP del cliente necesitan las pantallas de tip-web (#6) y del backoffice (#7) en `main`: si todavía no están, los frontends muestran una página vacía y eso no es un error del deploy.
+
 **Salud.** Con los dominios de cada servicio, cada uno tiene que responder `200 {"status":"ok"}`:
 
 ```bash
@@ -197,7 +199,7 @@ La api no tiene dominio: su salud es que Railway muestre el deploy en verde (Rai
 4. Aprobá el pago. Volvés a tip-web en la pantalla de resultado, con el pago aprobado.
 5. En el backoffice, la propina aparece como aprobada (el webhook llegó al bff y de ahí a la api).
 
-**IP del cliente (rate limit).** La explicación está en [`architecture.md`](architecture.md#llamadas-desde-el-navegador-y-sesión): hay que confirmar que `request.ip` en el bff es la IP real del cliente en tres casos: una petición a través del proxy de un frontend, una lectura de Server Component y una llamada directa al dominio del bff. Se hace con un log temporal de `request.ip` en una rama de prueba (no en `main`), mirando los logs del bff en Railway, o con una comprobación equivalente. Si en algún caso aparece la IP de un proxy en lugar de la tuya, corregí `TRUST_PROXY_HOPS` antes de confiar en el rate limit.
+**IP del cliente (rate limit).** La explicación está en [`architecture.md`](architecture.md#llamadas-desde-el-navegador-y-sesión): hay que confirmar que `request.ip` en el bff es la IP real del cliente en tres casos: una petición a través del proxy de un frontend, una lectura de Server Component y una llamada directa al dominio del bff. No hace falta tocar código: cada petición deja en los logs del bff en Railway una línea `incoming request` con `remoteAddress`, que es `request.ip` ya resuelto con `TRUST_PROXY_HOPS`. Hacé una petición de cada tipo y compará ese valor con tu IP pública. Si en algún caso aparece la IP de un proxy en lugar de la tuya, corregí `TRUST_PROXY_HOPS` antes de confiar en el rate limit.
 
 ## Si algo falla
 
@@ -209,4 +211,4 @@ La api no tiene dominio: su salud es que Railway muestre el deploy en verde (Rai
 | `ENOTFOUND ...railway.internal` o `ECONNREFUSED` entre servicios | Referencia mal escrita, o el servicio de destino no tiene `PORT=8080`; los servicios tienen que escuchar en `::` (es el valor por defecto) |
 | La URL del QR o el `return_url` salen vacías o con `https://` solo | Falta el dominio público de ese servicio (paso 6) antes de cargar las variables |
 | CORS bloqueado | `CORS_ORIGINS` con barra final, o sin `https://` |
-| El deploy se redespliega cuando no tocaste ese servicio | Normal si cambió `package-lock.json` o un paquete compartido; ver watch paths en `architecture.md` |
+| El deploy se redespliega cuando no tocaste ese servicio | Normal si cambió `package.json` o `package-lock.json` de la raíz, `.dockerignore` o un paquete compartido; ver watch paths en `architecture.md` |

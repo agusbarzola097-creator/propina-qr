@@ -7,7 +7,9 @@
       "/apps/bff/**",
       "/packages/config/**",
       "/packages/bff-contract/**",
-      "/package-lock.json"
+      "/package.json",
+      "/package-lock.json",
+      "/.dockerignore"
     ]
   },
   "deploy": {

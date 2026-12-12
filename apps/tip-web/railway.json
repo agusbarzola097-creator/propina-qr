@@ -8,7 +8,9 @@
       "/packages/config/**",
       "/packages/bff-contract/**",
       "/packages/design-tokens/**",
-      "/package-lock.json"
+      "/package.json",
+      "/package-lock.json",
+      "/.dockerignore"
     ]
   },
   "deploy": {
