@@ -156,7 +156,7 @@ El panel de mock-pay muestra los modos activos y las entregas con sus reintentos
 
 ### Ver la conciliación
 
-La api concilia las propinas `pending` cada `RECONCILE_INTERVAL_SECONDS` (60 por defecto), pero solo las de más de `RECONCILE_PENDING_AFTER_SECONDS` (900, 15 min). Para verla en local, bajá los dos en `.env` (por ejemplo `RECONCILE_INTERVAL_SECONDS=5` y `RECONCILE_PENDING_AFTER_SECONDS=10`; compose se los pasa a la api), levantá de nuevo y dejá una propina en **Dejar pendiente**: a los pocos segundos la api consulta a mock-pay y la actualiza.
+La api concilia las propinas `pending` cada `RECONCILE_INTERVAL_SECONDS` (60 por defecto), pero solo las de más de `RECONCILE_PENDING_AFTER_SECONDS` (900, 15 min). Para verla en local, poné en `.env` `RECONCILE_INTERVAL_SECONDS=5`, `RECONCILE_PENDING_AFTER_SECONDS=10` y `MOCKPAY_WEBHOOK_DELAY_SECONDS=60` (compose se los pasa a la api y a mock-pay), levantá de nuevo, pagá una propina y tocá **Aprobar**. El pago queda aprobado en mock-pay pero el webhook tarda un minuto: a los 10 a 15 segundos la api consulta a mock-pay, aplica el aprobado y tip-web lo muestra. Cuando el webhook llega, la api guarda el evento y no cambia el estado, que ya es final. (**Dejar pendiente** no sirve para esto: el pago sigue pendiente en mock-pay hasta que vence, a los 15 minutos.)
 
 ### Reiniciar los datos
 
@@ -166,7 +166,14 @@ docker compose down -v   # borra el volumen: base vacía, el seed vuelve a corre
 
 ### Trabajar sin Docker
 
-`npm run dev` de la raíz no sirve para esto: ningún servicio lee `.env`, los backends no arrancan sin sus variables y, como usa `concurrently -k`, cae todo cuando uno falla. Para tocar solo tip-web existe un bff falso (puerto 4010). En una terminal:
+`npm run dev` de la raíz no sirve para esto: ningún servicio lee `.env`, los backends no arrancan sin sus variables y, como usa `concurrently -k`, cae todo cuando uno falla. Para tocar solo tip-web existe un bff falso (puerto 4010). Primero, una sola vez, instalá y compilá el contrato compartido (los comandos de abajo no lo compilan solos):
+
+```bash
+npm ci
+npm run build:contract
+```
+
+Después, en una terminal:
 
 ```bash
 npm run dev:fake-bff -w @propina/tip-web
