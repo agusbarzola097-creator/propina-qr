@@ -15,17 +15,17 @@ Es la resolución del desafío técnico de [`docs/challenge.md`](docs/challenge.
 | QR de ejemplo | La URL que codifica es `<URL de tip-web>/t/<código>` con un código fijo del seed (abajo). La imagen se agrega después del despliegue; en local, el backoffice descarga el QR de cada persona. |
 | Credenciales de prueba | Ver [Credenciales](#credenciales). |
 | README | Este archivo. |
-| Video (3 a 5 min) | _Pendiente_: link al video. |
+| Video (3 a 5 min) | _Pendiente_: se graba después del despliegue ([#9](https://github.com/agusbarzola097-creator/propina-qr/issues/9)), porque muestra el sistema andando en Railway. Link al video. |
 | Contrato de la API | [`docs/contracts/`](docs/contracts/) (Markdown). |
 
 **Códigos fijos del seed** (el seed los crea siempre iguales, así los QR de ejemplo valen entre despliegues):
 
 | Persona | Local | Código | URL local |
 | --- | --- | --- | --- |
-| Ana Pérez | Central | `7KQ2M9XH4P` | <http://localhost:3000/t/7KQ2M9XH4P> |
-| Bruno Gómez | Central | `MZ3H8V1D6R` | <http://localhost:3000/t/MZ3H8V1D6R> |
-| Carla Díaz | Sur | `P5W9E2KT7A` | <http://localhost:3000/t/P5W9E2KT7A> |
-| Diego Romero | Sur | `G8C4X6NB0F` | <http://localhost:3000/t/G8C4X6NB0F> |
+| Ana Pérez | Bar Central | `7KQ2M9XH4P` | <http://localhost:3000/t/7KQ2M9XH4P> |
+| Bruno Gómez | Bar Central | `MZ3H8V1D6R` | <http://localhost:3000/t/MZ3H8V1D6R> |
+| Carla Díaz | Parrilla del Sur | `P5W9E2KT7A` | <http://localhost:3000/t/P5W9E2KT7A> |
+| Diego Romero | Parrilla del Sur | `G8C4X6NB0F` | <http://localhost:3000/t/G8C4X6NB0F> |
 
 La raíz `/` de tip-web todavía no muestra nada ([#29](https://github.com/agusbarzola097-creator/propina-qr/issues/29)): la pantalla de propina se abre siempre con `/t/<código>`.
 
@@ -100,7 +100,7 @@ npm run env:local          # crea .env con secretos aleatorios
 docker compose up --build  # Postgres, api, mock-pay, bff y los dos frontends
 ```
 
-`.env` está ignorado por git. `npm run env:local` solo completa lo que falta, así que correrlo de nuevo no cambia nada. La primera construcción tarda unos minutos.
+`.env` está ignorado por git. `npm run env:local` solo completa lo que falta y conserva las claves que agregaste a mano (por ejemplo los modos de mock-pay o un `SEED_ADMIN_EMAIL` propio), así que correrlo de nuevo no pisa nada. La primera construcción tarda unos minutos.
 
 | Servicio | URL |
 | --- | --- |
@@ -113,7 +113,7 @@ docker compose up --build  # Postgres, api, mock-pay, bff y los dos frontends
 
 ### Entrar al backoffice
 
-Email `admin@example.com`; contraseña, el valor de `SEED_ADMIN_PASSWORD` en `.env`. Para verlo sin abrir el archivo en un editor:
+Email `admin@example.com` (o el `SEED_ADMIN_EMAIL` que hayas puesto en `.env`); contraseña, el valor de `SEED_ADMIN_PASSWORD` en `.env`. Para verlo sin abrir el archivo en un editor:
 
 ```powershell
 Select-String SEED_ADMIN_PASSWORD .env   # PowerShell
@@ -134,12 +134,14 @@ El seed crea ese admin, dos locales y cuatro personas **solo si la base de admin
 
 ### Modos de prueba de mock-pay
 
-Se prenden con variables, sin editar el compose. Cada una vale por defecto `false` y `0`:
+Se prenden con variables de `.env`, sin editar el compose. Cada una vale por defecto `false` y `0`:
 
 | Variable | Efecto |
 | --- | --- |
 | `MOCKPAY_WEBHOOK_DUPLICATE=true` | Cada evento se envía dos veces: prueba la idempotencia. |
-| `MOCKPAY_WEBHOOK_DELAY_SECONDS=30` | El primer envío del webhook se demora 30 s: la pantalla de resultado queda en "pendiente". |
+| `MOCKPAY_WEBHOOK_DELAY_SECONDS=30` | El primer envío del webhook se demora 30 s: tip-web muestra "Confirmando tu pago…" mientras consulta. Consulta durante 90 s, así que con una demora menor termina en aprobado; con una mayor, la pantalla deja de consultar antes de que llegue el webhook. |
+
+Lo recomendado es agregar la línea a `.env` (por ejemplo `MOCKPAY_WEBHOOK_DUPLICATE=true`) y levantar de nuevo; no están en `.env.example` porque `npm run env:local` rellena con bytes aleatorios cada clave vacía de ese archivo. Para una sola corrida también sirve la variable de la shell, que tiene prioridad sobre `.env`:
 
 ```bash
 MOCKPAY_WEBHOOK_DUPLICATE=true docker compose up
@@ -147,9 +149,14 @@ MOCKPAY_WEBHOOK_DUPLICATE=true docker compose up
 
 ```powershell
 $env:MOCKPAY_WEBHOOK_DUPLICATE = 'true'; docker compose up
+Remove-Item Env:MOCKPAY_WEBHOOK_DUPLICATE   # en PowerShell dura toda la ventana: deshacelo
 ```
 
-También podés escribirlas en `.env` (agregá la línea a mano; no están en `.env.example` porque `npm run env:local` rellena con bytes aleatorios cada clave vacía de ese archivo). El panel de mock-pay muestra los modos activos y las entregas con sus reintentos.
+El panel de mock-pay muestra los modos activos y las entregas con sus reintentos.
+
+### Ver la conciliación
+
+La api concilia las propinas `pending` cada `RECONCILE_INTERVAL_SECONDS` (60 por defecto), pero solo las de más de `RECONCILE_PENDING_AFTER_SECONDS` (900, 15 min). Para verla en local, bajá los dos en `.env` (por ejemplo `RECONCILE_INTERVAL_SECONDS=5` y `RECONCILE_PENDING_AFTER_SECONDS=10`; compose se los pasa a la api), levantá de nuevo y dejá una propina en **Dejar pendiente**: a los pocos segundos la api consulta a mock-pay y la actualiza.
 
 ### Reiniciar los datos
 
@@ -159,11 +166,27 @@ docker compose down -v   # borra el volumen: base vacía, el seed vuelve a corre
 
 ### Trabajar sin Docker
 
-`npm run dev` no alcanza por sí solo: ningún servicio lee `.env`, así que los backends no arrancan sin sus variables. Para tocar solo tip-web existe un bff falso, `npm run dev:fake-bff -w @propina/tip-web`. Detalle en [Desarrollo local](docs/architecture.md#desarrollo-local).
+`npm run dev` de la raíz no sirve para esto: ningún servicio lee `.env`, los backends no arrancan sin sus variables y, como usa `concurrently -k`, cae todo cuando uno falla. Para tocar solo tip-web existe un bff falso (puerto 4010). En una terminal:
+
+```bash
+npm run dev:fake-bff -w @propina/tip-web
+```
+
+En otra, tip-web apuntando a él:
+
+```bash
+BFF_INTERNAL_URL=http://localhost:4010 npm run dev -w @propina/tip-web         # bash
+```
+
+```powershell
+$env:BFF_INTERNAL_URL = 'http://localhost:4010'; npm run dev -w @propina/tip-web   # PowerShell
+```
+
+Detalle en [Desarrollo local](docs/architecture.md#desarrollo-local).
 
 ## Variables por servicio
 
-Cada servicio valida su configuración al arrancar y no sube si falta una obligatoria. Resumen (la tabla completa, con ejemplos y los valores de Railway, está en [`docs/configuration.md`](docs/configuration.md)):
+Los backends (api, bff, mock-pay) validan su configuración al arrancar y no suben si falta una obligatoria. tip-web y backoffice-web leen `BFF_INTERNAL_URL` en cada pedido: si falta, `/health` da verde y los errores aparecen en el primer uso. Resumen (la tabla completa, con ejemplos y los valores de Railway, está en [`docs/configuration.md`](docs/configuration.md)):
 
 | Servicio | Variables |
 | --- | --- |
@@ -172,7 +195,7 @@ Cada servicio valida su configuración al arrancar y no sube si falta una obliga
 | tip-web, backoffice-web | `BFF_INTERNAL_URL` |
 | mock-pay | `DATABASE_URL`, `MOCKPAY_API_KEY`, `MOCKPAY_WEBHOOK_SECRET`, `MOCKPAY_PUBLIC_URL`, `MOCKPAY_PAYMENT_TTL_SECONDS`, `MOCKPAY_WEBHOOK_DUPLICATE`, `MOCKPAY_WEBHOOK_DELAY_SECONDS`, `MOCKPAY_PANEL_PASSWORD` |
 
-Todos: `PORT`, `NODE_ENV`, `LOG_LEVEL`. Los intervalos de conciliación (`RECONCILE_*` en `configuration.md`) todavía no se leen en el código ([#30](https://github.com/agusbarzola097-creator/propina-qr/issues/30)). Los secretos nunca van a git: `.env.example` solo lista las claves.
+Los tres backends también leen `PORT`, `NODE_ENV` y `LOG_LEVEL`; los frontends, `PORT` y `NODE_ENV`. La api lee además `RECONCILE_INTERVAL_SECONDS` y `RECONCILE_PENDING_AFTER_SECONDS` (opcionales, ver `configuration.md`). Los secretos nunca van a git: `.env.example` solo lista las claves.
 
 ## Tests
 
@@ -184,9 +207,9 @@ npm run format:check
 npm run typecheck
 ```
 
-`npm test` corre **782 tests** (api 216, backoffice-web 187, bff 157, mock-pay 125, tip-web 92, bff-contract 5). Los e2e con Playwright contra el stack de Docker se corren con `npm run test:e2e`; las instrucciones van en [`e2e/README.md`](e2e/README.md) (llega con [#8](https://github.com/agusbarzola097-creator/propina-qr/issues/8)).
+`npm test` corre los tests unitarios y de integración de los cinco servicios y de `bff-contract`; no necesita Docker ni red. Los e2e con Playwright contra el stack de Docker tienen su propio paquete en `e2e/` con su propia instalación (`npm ci --prefix e2e`, `npx --prefix e2e playwright install chromium`, con el stack de compose arriba) y se corren con `npm run test:e2e`; los pasos están en [`e2e/README.md`](e2e/README.md).
 
-**CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) corre en cada PR y en cada push a `main`: `npm ci`, lint, `format:check`, typecheck, `npm test` y build. Una vez por semana corre además `npm audit` de las dependencias de producción.
+**CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) corre en cada PR y en cada push a `main`: `npm ci`, lint, `format:check`, typecheck, `npm test` y build. Una vez por semana corre solamente `npm audit` de las dependencias de producción (no repite los chequeos). El hook `pre-push` (`.githooks/pre-push`) repite en tu máquina los chequeos baratos antes de cada push.
 
 Qué prueba cada requisito, con tests representativos:
 
@@ -222,7 +245,7 @@ Markdown, en [`docs/contracts/`](docs/contracts/). Cambiar uno es un cambio con 
 - **Rate limit en memoria**: vale con una réplica, que es lo que se fija en Railway; con más, cada una contaría por separado.
 - **Foto del personal**: solo por URL (`avatarUrl`); no hay subida de archivos.
 - **Pendiente del primer deploy**: comprobar que `TRUST_PROXY_HOPS=1` da la IP real del cliente en los tres caminos (proxy del frontend, Server Component y llamada directa al bff); el chequeo está descrito en [`docs/architecture.md`](docs/architecture.md#llamadas-desde-el-navegador-y-sesión).
-- **Issues abiertos**: [#20](https://github.com/agusbarzola097-creator/propina-qr/issues/20) reintento de pago con datos que cambiaron, [#21](https://github.com/agusbarzola097-creator/propina-qr/issues/21) concurrencia de la conciliación sobre Postgres real, [#22](https://github.com/agusbarzola097-creator/propina-qr/issues/22) log del motivo de una llamada HTTP fallida, [#23](https://github.com/agusbarzola097-creator/propina-qr/issues/23) fecha mínima en los filtros, [#29](https://github.com/agusbarzola097-creator/propina-qr/issues/29) raíz de tip-web, [#30](https://github.com/agusbarzola097-creator/propina-qr/issues/30) intervalos de conciliación por variable.
+- **Issues abiertos**: [#20](https://github.com/agusbarzola097-creator/propina-qr/issues/20) reintento de pago con datos que cambiaron, [#21](https://github.com/agusbarzola097-creator/propina-qr/issues/21) concurrencia de la conciliación sobre Postgres real, [#22](https://github.com/agusbarzola097-creator/propina-qr/issues/22) log del motivo de una llamada HTTP fallida, [#23](https://github.com/agusbarzola097-creator/propina-qr/issues/23) fecha mínima en los filtros, [#29](https://github.com/agusbarzola097-creator/propina-qr/issues/29) raíz de tip-web.
 
 ## Estructura del repo
 
@@ -235,7 +258,9 @@ packages/
   design-tokens/   tokens de diseño (CSS)
 docker/            init de Postgres para local
 docker-compose.yml stack local
-scripts/           env-local.mjs y hooks de git
+scripts/           env-local.mjs e instalador del hook de git (el hook está en .githooks/)
+.githooks/         pre-push
+e2e/               tests e2e con Playwright, con su propia instalación
 docs/              desafío, plan, arquitectura, ADR, contratos, configuración, despliegue, diseño
 ```
 

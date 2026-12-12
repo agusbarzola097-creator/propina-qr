@@ -34,6 +34,8 @@ services:
       MOCKPAY_WEBHOOK_SECRET: ${MOCKPAY_WEBHOOK_SECRET:?run npm run env:local first}
       WEBHOOK_NOTIFICATION_URL: http://bff:8080/webhooks/mock-pay
       TIP_WEB_PUBLIC_URL: http://localhost:3000
+      RECONCILE_INTERVAL_SECONDS: ${RECONCILE_INTERVAL_SECONDS:-60}
+      RECONCILE_PENDING_AFTER_SECONDS: ${RECONCILE_PENDING_AFTER_SECONDS:-900}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@example.com}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?run npm run env:local first}
     ports:

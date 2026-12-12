@@ -121,7 +121,6 @@ MOCKPAY_API_KEY=${{mock-pay.MOCKPAY_API_KEY}}
 MOCKPAY_WEBHOOK_SECRET=${{mock-pay.MOCKPAY_WEBHOOK_SECRET}}
 WEBHOOK_NOTIFICATION_URL=https://${{bff.RAILWAY_PUBLIC_DOMAIN}}/webhooks/mock-pay
 TIP_WEB_PUBLIC_URL=https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}}
-SEED_ADMIN_EMAIL=<email del admin de prueba>
 SEED_ADMIN_PASSWORD=<contraseña del admin>
 ```
 
@@ -189,7 +188,7 @@ curl https://<dominio-de-mock-pay>/health
 
 La api no tiene dominio: su salud es que Railway muestre el deploy en verde (Railway le pega a `/health` por dentro), y que el bff pueda usarla en los pasos siguientes. Confirmá también que **la api no tiene dominio** en Settings > Networking.
 
-**Admin sembrado.** Entrá a `https://<dominio-de-backoffice-web>` con `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`. Tiene que mostrar los dos locales y las cuatro personas.
+**Admin sembrado.** Entrá a `https://<dominio-de-backoffice-web>` con `admin@example.com` (el valor por defecto de `SEED_ADMIN_EMAIL`) y `SEED_ADMIN_PASSWORD`. Tiene que mostrar los dos locales y las cuatro personas.
 
 **Flujo completo.**
 
