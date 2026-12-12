@@ -1,8 +1,11 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { DrizzleQueryError } from 'drizzle-orm';
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../../app.js';
 import { buildTestConfig, TEST_INTERNAL_TOKEN } from '../../app.test-support.js';
+import { HttpRequestError, requestJson } from '../http/json-http.js';
 import { createTestDatabase } from '../database/pglite-test-database.test-support.js';
 import { buildLoggerOptions, serializeError } from './logger-options.js';
 
@@ -30,6 +33,60 @@ describe('serializeError', () => {
       type: 'TypeError',
       message: 'boom',
     });
+  });
+});
+
+describe('serializeError causes', () => {
+  const SECRET_URL = 'http://secret-host.internal/v1/payments?key=abc';
+
+  it('logs a constructed TimeoutError cause', () => {
+    const reason = new DOMException(`timed out calling ${SECRET_URL}`, 'TimeoutError');
+    const error = new HttpRequestError('POST request failed', undefined, { cause: reason });
+
+    expect(serializeError(error).causes).toEqual([{ name: 'TimeoutError' }]);
+  });
+
+  it('logs a real timeout from requestJson as TimeoutError', async () => {
+    const server = createServer(() => undefined);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    const error = await requestJson({
+      url: `http://127.0.0.1:${port}/`,
+      method: 'GET',
+      timeoutMs: 50,
+    }).catch((e: unknown) => e);
+    server.closeAllConnections();
+    server.close();
+
+    expect(JSON.stringify(serializeError(error).causes)).toContain('TimeoutError');
+  });
+
+  it('logs a refused connection as ECONNREFUSED on a closed port', async () => {
+    const server = createServer();
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    await new Promise((resolve) => server.close(resolve));
+
+    const error = await requestJson({
+      url: `http://127.0.0.1:${port}/`,
+      method: 'GET',
+      timeoutMs: 2000,
+    }).catch((e: unknown) => e);
+
+    expect(JSON.stringify(serializeError(error).causes)).toContain('ECONNREFUSED');
+  });
+
+  it('never logs the message of a cause and bounds a cyclic chain', () => {
+    const inner = Object.assign(new Error(SECRET_URL), { code: 'ECONNREFUSED' });
+    const outer = new TypeError(`fetch failed ${SECRET_URL}`, { cause: inner });
+    Object.assign(inner, { cause: outer });
+    const error = new HttpRequestError('POST request failed', undefined, { cause: outer });
+
+    const serialized = serializeError(error);
+
+    expect(serialized.causes).toHaveLength(3);
+    expect(serialized.causes).toContainEqual({ name: 'Error', code: 'ECONNREFUSED' });
+    expect(JSON.stringify(serialized)).not.toContain(SECRET_URL);
   });
 });
 

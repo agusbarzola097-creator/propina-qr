@@ -34,6 +34,9 @@ services:
       MOCKPAY_WEBHOOK_SECRET: ${MOCKPAY_WEBHOOK_SECRET:?run npm run env:local first}
       WEBHOOK_NOTIFICATION_URL: http://bff:8080/webhooks/mock-pay
       TIP_WEB_PUBLIC_URL: http://localhost:3000
+      RECONCILE_INTERVAL_SECONDS: ${RECONCILE_INTERVAL_SECONDS:-60}
+      RECONCILE_PENDING_AFTER_SECONDS: ${RECONCILE_PENDING_AFTER_SECONDS:-900}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@example.com}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?run npm run env:local first}
     ports:
       - '8081:8080'
@@ -54,6 +57,9 @@ services:
       MOCKPAY_WEBHOOK_SECRET: ${MOCKPAY_WEBHOOK_SECRET:?run npm run env:local first}
       MOCKPAY_PUBLIC_URL: http://localhost:8082
       MOCKPAY_PANEL_PASSWORD: ${MOCKPAY_PANEL_PASSWORD:-}
+      # Test modes: set them in the shell or in .env (not in .env.example, which env:local fills with random bytes).
+      MOCKPAY_WEBHOOK_DUPLICATE: ${MOCKPAY_WEBHOOK_DUPLICATE:-false}
+      MOCKPAY_WEBHOOK_DELAY_SECONDS: ${MOCKPAY_WEBHOOK_DELAY_SECONDS:-0}
     ports:
       - '8082:8080'
     depends_on:
