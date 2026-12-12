@@ -19,6 +19,35 @@ describe('loadConfig', () => {
     expect(config.seedAdminEmail).toBe('admin@example.com');
   });
 
+  it('defaults the reconciliation timings to 60 s and 15 min', () => {
+    const config = loadConfig(validEnv);
+    expect(config.reconcileIntervalSeconds).toBe(60);
+    expect(config.reconcilePendingAfterSeconds).toBe(900);
+  });
+
+  it('reads the reconciliation timings from the environment', () => {
+    const config = loadConfig({
+      ...validEnv,
+      RECONCILE_INTERVAL_SECONDS: '5',
+      RECONCILE_PENDING_AFTER_SECONDS: '30',
+    });
+    expect(config.reconcileIntervalSeconds).toBe(5);
+    expect(config.reconcilePendingAfterSeconds).toBe(30);
+  });
+
+  it.each([
+    ['RECONCILE_INTERVAL_SECONDS', '0'],
+    ['RECONCILE_INTERVAL_SECONDS', '-1'],
+    ['RECONCILE_INTERVAL_SECONDS', '1.5'],
+    ['RECONCILE_INTERVAL_SECONDS', 'abc'],
+    ['RECONCILE_INTERVAL_SECONDS', '3601'],
+    ['RECONCILE_PENDING_AFTER_SECONDS', '0'],
+    ['RECONCILE_PENDING_AFTER_SECONDS', '2.5'],
+    ['RECONCILE_PENDING_AFTER_SECONDS', '86401'],
+  ])('rejects %s=%s', (key, value) => {
+    expect(() => loadConfig({ ...validEnv, [key]: value })).toThrow(new RegExp(key));
+  });
+
   it('fails fast when a required value is missing', () => {
     expect(() => loadConfig({ ...validEnv, DATABASE_URL: undefined })).toThrow(/DATABASE_URL/);
   });
