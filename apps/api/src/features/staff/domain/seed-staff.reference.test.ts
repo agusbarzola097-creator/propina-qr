@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PublicCode } from '../domain/public-code.value-object.js';
-import { SEED_STAFF } from './seed-staff.seed.js';
+import { PublicCode } from './public-code.value-object.js';
+import { SEED_STAFF } from './seed-staff.reference.js';
 
 describe('SEED_STAFF', () => {
   it('has valid public codes, unique among them', () => {
