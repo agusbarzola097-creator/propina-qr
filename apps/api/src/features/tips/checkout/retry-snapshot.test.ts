@@ -109,8 +109,15 @@ describe('payment retry after the data or the config changed', () => {
       providerReturnBaseUrl: null,
     });
 
-    await useCase(firstUrls).execute(input);
+    // With nothing stored, the retry is rebuilt from the current configuration; mock-pay may
+    // then refuse the changed body, which is the behaviour before the snapshot existed.
+    await useCase(movedUrls)
+      .execute(input)
+      .catch(() => undefined);
 
     expect(mockPay.requests).toHaveLength(2);
+    expect(mockPay.requests[1]?.body).toMatchObject({
+      notification_url: movedUrls.notificationUrl,
+    });
   });
 });

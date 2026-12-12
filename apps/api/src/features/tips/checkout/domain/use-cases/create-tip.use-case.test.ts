@@ -146,10 +146,15 @@ describe('CreateTipUseCase', () => {
     await expect(useCase.execute(input)).rejects.toThrow();
     provider.failing = false;
     for (const [id, tip] of tips.tips) tips.tips.set(id, { ...tip, providerRequest: null });
+    const renamed = new FakeTipStaffRepository();
+    vi.spyOn(renamed, 'findActiveByPublicCode').mockResolvedValue({
+      ...ANA,
+      displayName: 'Ana María Pérez',
+    });
 
-    await useCase.execute(input);
+    await new CreateTipUseCase(tips, renamed, provider, callbacks).execute(input);
 
-    expect(provider.requests[1]).toEqual(provider.requests[0]);
+    expect(provider.requests[1]?.description).toBe('Propina para Ana María Pérez en Bar Central');
   });
 
   it('still returns the checkout of a tip that is no longer pending', async () => {

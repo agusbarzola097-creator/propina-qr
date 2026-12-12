@@ -16,7 +16,7 @@ Ruta (esquema Zod de header, cuerpo y respuesta) -> `TipsController` -> `CreateT
 4. Crea el pago en mock-pay (`PaymentProviderRepository`, cliente HTTP con timeout de 5 s, sin reintento, `Idempotency-Key: tip-{tipId}`). Cualquier falla: 502 `PAYMENT_PROVIDER_UNAVAILABLE`, y la propina queda `pending` sin pago. No hay transacción abierta durante la llamada.
 5. Guarda `provider_payment_id` y `checkout_url` con un `UPDATE` condicional (`status = 'pending'` y sin otro `provider_payment_id`). Si no actualiza ninguna fila (la conciliación la venció mientras mock-pay respondía): 409 `TIP_NOT_PAYABLE`.
 
-`description` se corta a 200 puntos de código (un emoji no se parte), el máximo de mock-pay. `return_url` y `notification_url` salen de la configuración, no del dominio.
+`description` se corta a 200 puntos de código (un emoji no se parte), el máximo de mock-pay. En el primer intento, `return_url` y `notification_url` salen de la configuración (`ProviderCallbackUrls`); en los reintentos, de lo guardado en la propina.
 
 `GET /v1/tips/{tipId}` no devuelve `message` ni `payerName`. El local es el de la propina, no el actual de la persona.
 
