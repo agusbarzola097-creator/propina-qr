@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../../../app.js';
-import { createTestApp, type TestApp } from '../../../app.test-support.js';
+import { buildTestConfig, createTestApp, type TestApp } from '../../../app.test-support.js';
 
 describe('GET /health', () => {
   let testApp: TestApp;
@@ -23,7 +23,7 @@ describe('GET /health', () => {
       },
     };
     const app = buildApp({
-      config: { logLevel: 'silent', internalApiToken: 'a-token-with-enough-length' },
+      config: buildTestConfig(),
       db: broken as never,
     });
     const response = await app.inject({ method: 'GET', url: '/health' });

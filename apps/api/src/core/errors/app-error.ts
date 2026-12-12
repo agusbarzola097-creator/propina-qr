@@ -24,12 +24,20 @@ export class ValidationError extends AppError {
   }
 }
 
+export class BadRequestError extends AppError {
+  readonly statusCode = 400;
+}
+
 export class UnauthorizedError extends AppError {
   readonly statusCode = 401;
 }
 
 export class NotFoundError extends AppError {
   readonly statusCode = 404;
+}
+
+export class ConflictError extends AppError {
+  readonly statusCode = 409;
 }
 
 export class UnprocessableError extends AppError {
@@ -42,4 +50,8 @@ export class UnsupportedMediaTypeError extends AppError {
   constructor() {
     super('UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json');
   }
+}
+
+export class BadGatewayError extends AppError {
+  readonly statusCode = 502;
 }

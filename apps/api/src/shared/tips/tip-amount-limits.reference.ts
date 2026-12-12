@@ -1,4 +1,4 @@
-// What tip-web shows next to a staff member; the api enforces the range when a tip is created.
+// What tip-web shows next to a staff member, and the range the api enforces on a new tip.
 export const TIP_AMOUNT_LIMITS = {
   minCents: 10_000,
   maxCents: 10_000_000,

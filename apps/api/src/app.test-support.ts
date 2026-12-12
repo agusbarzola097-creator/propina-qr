@@ -4,13 +4,37 @@ import {
   createTestDatabase,
   type TestDatabase,
 } from './core/database/pglite-test-database.test-support.js';
+import {
+  DEFAULT_TIPS_TUNING,
+  type PaymentsConfig,
+  type TipsTuning,
+} from './features/tips/create-tips.js';
+import { FAKE_MOCK_PAY_API_KEY } from './features/tips/testing/fake-mock-pay.test-support.js';
 import { seedDatabase } from './seed-database.js';
 
 export const TEST_INTERNAL_TOKEN = 'test-internal-token-0123456789';
 export const TEST_ADMIN_EMAIL = 'admin@example.com';
 export const TEST_ADMIN_PASSWORD = 'seed-password-for-tests';
 
+export const TEST_WEBHOOK_SECRET = 'test-webhook-secret-0123456789';
+export const TEST_TIP_WEB_URL = 'http://tip-web.test';
+export const TEST_NOTIFICATION_URL = 'http://bff.test/webhooks/mock-pay';
+
 export const authHeaders = { 'x-internal-token': TEST_INTERNAL_TOKEN };
+
+export function buildTestConfig(
+  overrides: { logLevel?: string; mockPayApiUrl?: string | undefined } = {},
+): PaymentsConfig & { logLevel: string; internalApiToken: string } {
+  return {
+    logLevel: overrides.logLevel ?? 'silent',
+    internalApiToken: TEST_INTERNAL_TOKEN,
+    mockPayApiUrl: overrides.mockPayApiUrl ?? 'http://127.0.0.1:1',
+    mockPayApiKey: FAKE_MOCK_PAY_API_KEY,
+    mockPayWebhookSecret: TEST_WEBHOOK_SECRET,
+    webhookNotificationUrl: TEST_NOTIFICATION_URL,
+    tipWebPublicUrl: TEST_TIP_WEB_URL,
+  };
+}
 
 export interface TestApp {
   readonly app: FastifyInstance;
@@ -20,10 +44,36 @@ export interface TestApp {
   close(): Promise<void>;
 }
 
-export async function createTestApp(): Promise<TestApp> {
+export interface TestAppOptions {
+  /** Where the api finds mock-pay; unreachable by default. */
+  readonly mockPayUrl?: string;
+  /** Turns logging on and sends it here, for tests that read what the app logs. */
+  readonly logStream?: { write(line: string): void };
+  readonly tuning?: Partial<Omit<TipsTuning, 'reconciliation'>> & {
+    readonly reconciliation?: Partial<TipsTuning['reconciliation']>;
+  };
+}
+
+// A reconciliation interval this long never fires inside a test; those that need it set their own.
+const IDLE_INTERVAL_MS = 60 * 60 * 1_000;
+
+export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   const database = await createTestDatabase();
   const app = buildApp({
-    config: { logLevel: 'silent', internalApiToken: TEST_INTERNAL_TOKEN },
+    config: buildTestConfig({
+      mockPayApiUrl: options.mockPayUrl,
+      ...(options.logStream ? { logLevel: 'info' } : {}),
+    }),
+    ...(options.logStream ? { logStream: options.logStream } : {}),
+    tuning: {
+      ...DEFAULT_TIPS_TUNING,
+      ...options.tuning,
+      reconciliation: {
+        ...DEFAULT_TIPS_TUNING.reconciliation,
+        intervalMs: IDLE_INTERVAL_MS,
+        ...options.tuning?.reconciliation,
+      },
+    },
     db: database.db,
   });
   await app.ready();
