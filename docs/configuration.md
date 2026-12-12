@@ -25,8 +25,7 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 | `TIP_WEB_PUBLIC_URL` | Base del `return_url` (`/resultado/{tipId}`). | `https://<dominio-de-tip-web>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}}` |
 | `RECONCILE_INTERVAL_SECONDS` | Frecuencia de la conciliación, en segundos (entero, 1 a 3600). Por defecto `60`. | `60` | |
 | `RECONCILE_PENDING_AFTER_SECONDS` | Antigüedad desde la que se concilia un `pending`, en segundos (entero, 1 a 86400). Por defecto `900`. | `900` | |
-| `SEED_ADMIN_EMAIL` | Email del admin que crea el seed si no hay ninguno. | `<email del admin de prueba>` | |
->>>>>>> origin/main
+| `SEED_ADMIN_EMAIL` | Email del admin que crea el seed si no hay ninguno. Por defecto `admin@example.com`; en Railway se deja sin definir. | `admin@example.com` | |
 | `SEED_ADMIN_PASSWORD` | Secreto. Su contraseña (se guarda solo el hash argon2id). | `<contraseña de prueba>` | |
 
 ## bff
