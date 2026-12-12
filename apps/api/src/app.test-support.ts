@@ -5,7 +5,7 @@ import {
   type TestDatabase,
 } from './core/database/pglite-test-database.test-support.js';
 import {
-  DEFAULT_TIPS_TUNING,
+  tuningFromConfig,
   type PaymentsConfig,
   type TipsTuning,
 } from './features/tips/create-tips.js';
@@ -23,7 +23,12 @@ export const TEST_NOTIFICATION_URL = 'http://bff.test/webhooks/mock-pay';
 export const authHeaders = { 'x-internal-token': TEST_INTERNAL_TOKEN };
 
 export function buildTestConfig(
-  overrides: { logLevel?: string; mockPayApiUrl?: string | undefined } = {},
+  overrides: {
+    logLevel?: string;
+    mockPayApiUrl?: string | undefined;
+    reconcileIntervalSeconds?: number;
+    reconcilePendingAfterSeconds?: number;
+  } = {},
 ): PaymentsConfig & { logLevel: string; internalApiToken: string } {
   return {
     logLevel: overrides.logLevel ?? 'silent',
@@ -33,6 +38,8 @@ export function buildTestConfig(
     mockPayWebhookSecret: TEST_WEBHOOK_SECRET,
     webhookNotificationUrl: TEST_NOTIFICATION_URL,
     tipWebPublicUrl: TEST_TIP_WEB_URL,
+    reconcileIntervalSeconds: overrides.reconcileIntervalSeconds ?? 60,
+    reconcilePendingAfterSeconds: overrides.reconcilePendingAfterSeconds ?? 15 * 60,
   };
 }
 
@@ -59,17 +66,19 @@ const IDLE_INTERVAL_MS = 60 * 60 * 1_000;
 
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   const database = await createTestDatabase();
+  const config = buildTestConfig({
+    mockPayApiUrl: options.mockPayUrl,
+    ...(options.logStream ? { logLevel: 'info' } : {}),
+  });
+  const defaults = tuningFromConfig(config);
   const app = buildApp({
-    config: buildTestConfig({
-      mockPayApiUrl: options.mockPayUrl,
-      ...(options.logStream ? { logLevel: 'info' } : {}),
-    }),
+    config,
     ...(options.logStream ? { logStream: options.logStream } : {}),
     tuning: {
-      ...DEFAULT_TIPS_TUNING,
+      ...defaults,
       ...options.tuning,
       reconciliation: {
-        ...DEFAULT_TIPS_TUNING.reconciliation,
+        ...defaults.reconciliation,
         intervalMs: IDLE_INTERVAL_MS,
         ...options.tuning?.reconciliation,
       },

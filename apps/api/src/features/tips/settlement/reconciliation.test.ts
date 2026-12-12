@@ -10,7 +10,7 @@ import {
 import { seedDatabase } from '../../../seed-database.js';
 import { paymentEventsTable } from '../data/models/payment-event.model.js';
 import { tipsTable } from '../data/models/tip.model.js';
-import { DEFAULT_TIPS_TUNING } from '../create-tips.js';
+import { tuningFromConfig } from '../create-tips.js';
 import { FakeMockPay } from '../testing/fake-mock-pay.test-support.js';
 import { insertTipRow } from '../testing/tip-rows.test-support.js';
 
@@ -45,11 +45,12 @@ describe('reconciliation, run by the app', () => {
   });
 
   async function startInstance(thresholdMs = 0): Promise<FastifyInstance> {
+    const config = buildTestConfig({ mockPayApiUrl: mockPay.url });
     const app = buildApp({
-      config: buildTestConfig({ mockPayApiUrl: mockPay.url }),
+      config,
       db: database.db,
       tuning: {
-        ...DEFAULT_TIPS_TUNING,
+        ...tuningFromConfig(config),
         reconciliation: {
           intervalMs: FAST_INTERVAL_MS,
           thresholdMs,
@@ -122,6 +123,35 @@ describe('reconciliation, run by the app', () => {
     expect(mockPay.requests.map((request) => request.path)).toEqual([
       '/v1/payments/pay_expiredAAAAAAAAAAAAAAAA',
     ]);
+  });
+
+  it('takes its interval and threshold from the configuration when no tuning is given', async () => {
+    registerPayment('pay_configuredAAAAAAAAAAAAA', 'approved');
+    const overdue = await insertTipRow(database.db, {
+      createdAt: new Date(Date.now() - 2 * 60 * 1_000),
+      providerPaymentId: 'pay_configuredAAAAAAAAAAAAA',
+    });
+    registerPayment('pay_tooYoungAAAAAAAAAAAAAAA', 'approved');
+    const young = await insertTipRow(database.db, {
+      createdAt: new Date(),
+      providerPaymentId: 'pay_tooYoungAAAAAAAAAAAAAAA',
+    });
+
+    const app = buildApp({
+      config: buildTestConfig({
+        mockPayApiUrl: mockPay.url,
+        reconcileIntervalSeconds: 1,
+        reconcilePendingAfterSeconds: 60,
+      }),
+      db: database.db,
+    });
+    apps.push(app);
+    await app.ready();
+    await vi.waitFor(async () => expect((await tipRow(overdue))?.status).toBe('approved'), {
+      timeout: 5_000,
+    });
+
+    expect(await tipRow(young)).toMatchObject({ status: 'pending' });
   });
 
   it('leaves a tip younger than the threshold alone', async () => {
