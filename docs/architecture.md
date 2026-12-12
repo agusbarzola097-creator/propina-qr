@@ -149,7 +149,7 @@ y hace la llamada HTTP fuera de la transacción. Con una réplica alcanza; con d
 
 | Servicio | Tarea | Cada | Qué hace |
 | --- | --- | --- | --- |
-| api | Conciliación | 60 s | Reclama propinas `pending` con `created_at` de más de 15 min y `next_reconcile_at` vencido (lease de 500 s: el doble del peor lote, 50 propinas × 5 s de timeout, así otra réplica no la reclama a mitad de una corrida). Sin pago: pasa a `expired`. Con pago: `GET /v1/payments/{id}`; si el estado es final, lo aplica igual que el webhook y guarda un `payment_event` de tipo `reconciliation` con `provider_event_id = reconcile:{paymentId}:{status}`; si sigue `pending`, espera al próximo lease. Un error se loguea y se reintenta con el lease. |
+| api | Conciliación | 60 s (`RECONCILE_INTERVAL_SECONDS`) | Reclama propinas `pending` con `created_at` de más de 15 min (`RECONCILE_PENDING_AFTER_SECONDS`) y `next_reconcile_at` vencido (lease de 500 s: el doble del peor lote, 50 propinas × 5 s de timeout, así otra réplica no la reclama a mitad de una corrida). Sin pago: pasa a `expired`. Con pago: `GET /v1/payments/{id}`; si el estado es final, lo aplica igual que el webhook y guarda un `payment_event` de tipo `reconciliation` con `provider_event_id = reconcile:{paymentId}:{status}`; si sigue `pending`, espera al próximo lease. Un error se loguea y se reintenta con el lease. |
 | mock-pay | Despacho de webhooks | 2 s | Reclama entregas `pending` con `next_attempt_at` vencido (lease de 30 s), envía, y registra código, intentos y próximo intento según el calendario de `contracts/mock-pay.md`. |
 | mock-pay | Vencimiento | 30 s | Pasa a `expired` los pagos `pending` con `expires_at` vencido y escribe su evento y entregas en la misma transacción. |
 
@@ -201,19 +201,19 @@ docs/
 
 ## Railway
 
-Un proyecto, un entorno `production`, deploy automático al mergear a `main`.
+Un proyecto, un entorno `production`, deploy automático al mergear a `main`. Paso a paso para montarlo: [`deploy-railway.md`](deploy-railway.md).
 
 | Servicio | Config file | Watch paths | Dominio público | Healthcheck |
 | --- | --- | --- | --- | --- |
-| tip-web | `/apps/tip-web/railway.json` | `/apps/tip-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package-lock.json` | Sí | `/health` |
-| backoffice-web | `/apps/backoffice-web/railway.json` | `/apps/backoffice-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package-lock.json` | Sí | `/health` |
-| bff | `/apps/bff/railway.json` | `/apps/bff/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/package-lock.json` | Sí | `/health` |
-| api | `/apps/api/railway.json` | `/apps/api/**`, `/packages/config/**`, `/package-lock.json` | **No** | `/health` |
-| mock-pay | `/apps/mock-pay/railway.json` | `/apps/mock-pay/**`, `/packages/config/**`, `/package-lock.json` | Sí | `/health` |
+| tip-web | `/apps/tip-web/railway.json` | `/apps/tip-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
+| backoffice-web | `/apps/backoffice-web/railway.json` | `/apps/backoffice-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
+| bff | `/apps/bff/railway.json` | `/apps/bff/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
+| api | `/apps/api/railway.json` | `/apps/api/**`, `/packages/config/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | **No** | `/health` |
+| mock-pay | `/apps/mock-pay/railway.json` | `/apps/mock-pay/**`, `/packages/config/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
 | Postgres | plugin | — | No (sin TCP proxy) | — |
 | Postgres-MockPay | plugin | — | No (sin TCP proxy) | — |
 
-- **Root directory**: la raíz del repo en los cinco servicios. Con npm workspaces el build necesita el `package-lock.json` raíz y `packages/`, que un root directory `apps/<servicio>` dejaría afuera. Lo que aísla cada servicio es su `railway.json` (builder Dockerfile, `dockerfilePath`, `watchPatterns`, `healthcheckPath`, `numReplicas: 1`) y sus watch paths. Un cambio en el lockfile redespliega todo, y está bien.
+- **Root directory**: la raíz del repo en los cinco servicios. Con npm workspaces el build necesita el `package-lock.json` raíz y `packages/`, que un root directory `apps/<servicio>` dejaría afuera. Lo que aísla cada servicio es su `railway.json` (builder Dockerfile, `dockerfilePath`, `watchPatterns`, `healthcheckPath`, `numReplicas: 1`) y sus watch paths. Un cambio en el `package.json` o el lockfile de la raíz, o en `.dockerignore`, redespliega todo, y está bien.
 - **Red privada**: todos los Fastify escuchan en `::` (IPv4 e IPv6) y en `PORT=8080`. El bff llama a la api por `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`; los frontends al bff por `http://${{bff.RAILWAY_PRIVATE_DOMAIN}}:${{bff.PORT}}`. La red privada no existe durante el build, así que nada la usa al compilar.
 - **Variables de referencia**: las bases con `${{Postgres.DATABASE_URL}}` y `${{Postgres-MockPay.DATABASE_URL}}`; las URLs públicas con `${{<servicio>.RAILWAY_PUBLIC_DOMAIN}}`; el token interno como variable compartida del proyecto (`${{shared.INTERNAL_API_TOKEN}}`). Tabla completa: `configuration.md`.
 - **La api llama a mock-pay por su dominio público** (HTTPS), como llamaría a un proveedor real. Es más lento que la red privada, pero mantiene la premisa de tercero.
