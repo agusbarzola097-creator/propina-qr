@@ -24,7 +24,20 @@ export class PgTipRepository implements TipRepository {
   async insertPending(tip: NewTip): Promise<Tip | null> {
     const [row] = await this.db
       .insert(tipsTable)
-      .values({ ...tip, currency: TIP_CURRENCY, status: 'pending' })
+      .values({
+        staffId: tip.staffId,
+        restaurantId: tip.restaurantId,
+        amountCents: tip.amountCents,
+        message: tip.message,
+        payerName: tip.payerName,
+        idempotencyKey: tip.idempotencyKey,
+        requestFingerprint: tip.requestFingerprint,
+        providerDescription: tip.providerRequest.description,
+        providerNotificationUrl: tip.providerRequest.notificationUrl,
+        providerReturnBaseUrl: tip.providerRequest.returnBaseUrl,
+        currency: TIP_CURRENCY,
+        status: 'pending',
+      })
       .onConflictDoNothing({ target: tipsTable.idempotencyKey })
       .returning(tipSelection(tipsTable));
     return row ? toTip(row) : null;

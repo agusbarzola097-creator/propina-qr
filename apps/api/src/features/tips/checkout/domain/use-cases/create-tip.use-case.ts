@@ -1,4 +1,4 @@
-import type { Tip } from '../../../domain/tip.entity.js';
+import type { ProviderRequestSnapshot, Tip } from '../../../domain/tip.entity.js';
 import { IdempotencyKeyReusedError } from '../idempotency-key-reused.error.js';
 import { ensureTipAmountInRange } from '../tip-amount.rule.js';
 import { TipNotPayableError } from '../tip-not-payable.error.js';
@@ -6,7 +6,7 @@ import { fingerprintTipRequest } from '../tip-request-fingerprint.rule.js';
 import { TipStaffNotFoundError } from '../tip-staff-not-found.error.js';
 import type { PaymentProviderRepository } from '../repositories/payment-provider.repository.js';
 import type { TipRepository } from '../repositories/tip.repository.js';
-import type { TipStaffRepository } from '../repositories/tip-staff.repository.js';
+import type { TipStaff, TipStaffRepository } from '../repositories/tip-staff.repository.js';
 
 export interface CreateTipInput {
   readonly idempotencyKey: string;
@@ -18,6 +18,12 @@ export interface CreateTipInput {
 export interface CreateTipOutput {
   readonly tipId: string;
   readonly checkoutUrl: string;
+}
+
+/** Where the provider calls back and sends the payer, as configured now. */
+export interface ProviderCallbackUrls {
+  readonly notificationUrl: string;
+  readonly returnBaseUrl: string;
 }
 
 // mock-pay rejects a longer description.
@@ -32,6 +38,7 @@ export class CreateTipUseCase {
     private readonly tips: TipRepository,
     private readonly staff: TipStaffRepository,
     private readonly provider: PaymentProviderRepository,
+    private readonly callbacks: ProviderCallbackUrls,
   ) {}
 
   async execute(input: CreateTipInput): Promise<CreateTipOutput> {
@@ -50,6 +57,7 @@ export class CreateTipUseCase {
         payerName: input.payerName?.trim() || null,
         idempotencyKey: input.idempotencyKey,
         requestFingerprint: fingerprint,
+        providerRequest: this.snapshotFor(staff),
       })) ??
       // Another request with the same key inserted between our lookup and our insert.
       (await this.findReusable(input.idempotencyKey, fingerprint));
@@ -61,10 +69,8 @@ export class CreateTipUseCase {
     const payment = await this.provider.createPayment({
       tipId: tip.id,
       amountCents: input.amountCents,
-      description: truncateByCodePoints(
-        `Propina para ${staff.displayName} en ${staff.restaurantName}`,
-        DESCRIPTION_MAX_LENGTH,
-      ),
+      // A tip from before the snapshot existed falls back to the current data.
+      ...(tip.providerRequest ?? this.snapshotFor(staff)),
     });
     // The tip may have expired or been settled while mock-pay was answering.
     const attached = await this.tips.attachPayment(tip.id, {
@@ -73,6 +79,16 @@ export class CreateTipUseCase {
     });
     if (!attached) throw new TipNotPayableError();
     return { tipId: tip.id, checkoutUrl: payment.checkoutUrl };
+  }
+
+  private snapshotFor(staff: TipStaff): ProviderRequestSnapshot {
+    return {
+      description: truncateByCodePoints(
+        `Propina para ${staff.displayName} en ${staff.restaurantName}`,
+        DESCRIPTION_MAX_LENGTH,
+      ),
+      ...this.callbacks,
+    };
   }
 
   private async findReusable(idempotencyKey: string, fingerprint: string): Promise<Tip | null> {

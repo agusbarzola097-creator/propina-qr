@@ -2,7 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakePaymentProvider } from '../../testing/fake-payment-provider.repository.js';
 import { FakeTipRepository } from '../../testing/fake-tip.repository.js';
 import { ANA, FakeTipStaffRepository } from '../../testing/fake-tip-staff.repository.js';
-import { CreateTipUseCase, type CreateTipInput } from './create-tip.use-case.js';
+import {
+  CreateTipUseCase,
+  type CreateTipInput,
+  type ProviderCallbackUrls,
+} from './create-tip.use-case.js';
+
+const callbacks: ProviderCallbackUrls = {
+  notificationUrl: 'https://api.test/webhooks/mock-pay',
+  returnBaseUrl: 'https://tip.test',
+};
 
 const input: CreateTipInput = {
   idempotencyKey: '0b5f2a9e-3c1d-4f7a-9a51-6f0d2b8e4c11',
@@ -19,7 +28,7 @@ describe('CreateTipUseCase', () => {
   beforeEach(() => {
     tips = new FakeTipRepository();
     provider = new FakePaymentProvider();
-    useCase = new CreateTipUseCase(tips, new FakeTipStaffRepository(), provider);
+    useCase = new CreateTipUseCase(tips, new FakeTipStaffRepository(), provider, callbacks);
   });
 
   it('creates a pending tip, one payment and returns the checkout', async () => {
@@ -31,6 +40,7 @@ describe('CreateTipUseCase', () => {
         tipId: output.tipId,
         amountCents: 200_000,
         description: 'Propina para Ana Pérez en Bar Central',
+        ...callbacks,
       },
     ]);
     expect(tips.tips.get(output.tipId)).toMatchObject({ status: 'pending' });
@@ -104,13 +114,47 @@ describe('CreateTipUseCase', () => {
       restaurantName: 'Bar',
     });
 
-    await new CreateTipUseCase(tips, staff, provider).execute(input);
+    await new CreateTipUseCase(tips, staff, provider, callbacks).execute(input);
 
     const description = provider.requests[0]?.description ?? '';
     expect(Array.from(description)).toHaveLength(200);
     expect(description).not.toMatch(
       /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/,
     );
+  });
+
+  it('resends the first description when the staff member was renamed before the retry', async () => {
+    provider.failing = true;
+    await expect(useCase.execute(input)).rejects.toThrow();
+    provider.failing = false;
+    const renamed = new FakeTipStaffRepository();
+    vi.spyOn(renamed, 'findActiveByPublicCode').mockResolvedValue({
+      ...ANA,
+      displayName: 'Ana María Pérez',
+      restaurantName: 'Bar Norte',
+    });
+
+    await new CreateTipUseCase(tips, renamed, provider, callbacks).execute(input);
+
+    expect(provider.requests).toHaveLength(2);
+    expect(provider.requests[1]).toEqual(provider.requests[0]);
+    expect(provider.requests[1]?.description).toBe('Propina para Ana Pérez en Bar Central');
+  });
+
+  it('falls back to the current data for a tip stored without a snapshot', async () => {
+    provider.failing = true;
+    await expect(useCase.execute(input)).rejects.toThrow();
+    provider.failing = false;
+    for (const [id, tip] of tips.tips) tips.tips.set(id, { ...tip, providerRequest: null });
+    const renamed = new FakeTipStaffRepository();
+    vi.spyOn(renamed, 'findActiveByPublicCode').mockResolvedValue({
+      ...ANA,
+      displayName: 'Ana María Pérez',
+    });
+
+    await new CreateTipUseCase(tips, renamed, provider, callbacks).execute(input);
+
+    expect(provider.requests[1]?.description).toBe('Propina para Ana María Pérez en Bar Central');
   });
 
   it('still returns the checkout of a tip that is no longer pending', async () => {
