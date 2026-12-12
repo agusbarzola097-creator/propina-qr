@@ -46,6 +46,15 @@ describe('FakeMockPay', () => {
     );
   });
 
+  it.each(['description', 'notification_url', 'return_url'])(
+    'fingerprints %s like mock-pay: changing it under the same key answers 422',
+    async (field) => {
+      await post(`k-${field}`, validBody);
+      const response = await post(`k-${field}`, { ...validBody, [field]: 'http://other.test/x' });
+      expect(response.status).toBe(422);
+    },
+  );
+
   it('answers 400 for a description over 200 characters or a URL over 2000', async () => {
     const long = await post('k-desc', { ...validBody, description: 'x'.repeat(201) });
     expect(long.status).toBe(400);

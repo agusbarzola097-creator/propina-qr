@@ -10,8 +10,6 @@ import type {
 export interface MockPayCreateConfig {
   readonly apiUrl: string;
   readonly apiKey: string;
-  readonly notificationUrl: string;
-  readonly tipWebPublicUrl: string;
   readonly timeoutMs: number;
 }
 
@@ -39,8 +37,8 @@ export class HttpPaymentProviderClient implements PaymentProviderRepository {
           currency: 'ARS',
           description: payment.description,
           external_reference: payment.tipId,
-          notification_url: this.config.notificationUrl,
-          return_url: joinUrl(this.config.tipWebPublicUrl, `/resultado/${payment.tipId}`),
+          notification_url: payment.notificationUrl,
+          return_url: joinUrl(payment.returnBaseUrl, `/resultado/${payment.tipId}`),
         },
         timeoutMs: this.config.timeoutMs,
       });

@@ -15,6 +15,7 @@ const pendingTip: Tip = {
   providerPaymentId: 'pay_aaaaaaaaaaaaaaaaaaaaaaaa',
   checkoutUrl: 'https://mock-pay.test/checkout/x',
   requestFingerprint: 'f',
+  providerRequest: null,
 };
 const input: ReceivePaymentWebhookInput = {
   eventId: 'evt_aaaaaaaaaaaaaaaaaaaaaaaa',

@@ -1,4 +1,4 @@
-import type { Tip } from '../../../domain/tip.entity.js';
+import type { ProviderRequestSnapshot, Tip } from '../../../domain/tip.entity.js';
 
 export interface NewTip {
   readonly staffId: string;
@@ -8,6 +8,7 @@ export interface NewTip {
   readonly payerName: string | null;
   readonly idempotencyKey: string;
   readonly requestFingerprint: string;
+  readonly providerRequest: ProviderRequestSnapshot;
 }
 
 export interface TipPayment {

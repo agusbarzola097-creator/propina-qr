@@ -19,3 +19,5 @@ Ruta (esquema Zod de header, cuerpo y respuesta) -> `TipsController` -> `CreateT
 `description` se corta a 200 puntos de código (un emoji no se parte), el máximo de mock-pay. `return_url` y `notification_url` salen de la configuración, no del dominio.
 
 `GET /v1/tips/{tipId}` no devuelve `message` ni `payerName`. El local es el de la propina, no el actual de la persona.
+
+Reintentos: la propina guarda lo que se mandó a mock-pay en el primer intento (`description`, `notification_url`, base de `return_url`) y los reintentos con la misma `Idempotency-Key` lo reenvían tal cual. Las propinas anteriores a la migración `0001` reconstruyen con los datos actuales.

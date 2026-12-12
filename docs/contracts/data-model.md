@@ -46,6 +46,7 @@ Convenciones de las dos bases: ids UUID con `gen_random_uuid()` salvo donde se i
 | `checkout_url` | text | null |
 | `idempotency_key` | text | not null, **único**. La `Idempotency-Key` de tip-web. |
 | `request_fingerprint` | text | not null. SHA-256 hex del cuerpo normalizado. |
+| `provider_description`, `provider_notification_url`, `provider_return_base_url` | text | null. Lo que el primer intento mandó a mock-pay (`description`, `notification_url` y la base de `return_url`). Los reintentos con la misma clave lo reenvían igual, porque mock-pay lo incluye en la huella; así un cambio de nombre, de local o de configuración entre intentos no da 422. Se escriben juntas; null solo en propinas anteriores a la migración `0001`, que reconstruyen con los datos de ese momento. |
 | `next_reconcile_at` | timestamptz | null. Lease de la conciliación. |
 | `created_at`, `updated_at` | timestamptz | not null, default `now()` |
 | `paid_at` | timestamptz | null. `CHECK ((status = 'approved') = (paid_at IS NOT NULL))` |

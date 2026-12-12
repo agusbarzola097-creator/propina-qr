@@ -17,6 +17,7 @@ export class FakeTipRepository implements TipRepository {
       providerPaymentId: null,
       checkoutUrl: null,
       requestFingerprint: tip.requestFingerprint,
+      providerRequest: tip.providerRequest,
       idempotencyKey: tip.idempotencyKey,
     };
     this.tips.set(created.id, created);

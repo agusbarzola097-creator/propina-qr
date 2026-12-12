@@ -1,7 +1,8 @@
-export interface NewProviderPayment {
+import type { ProviderRequestSnapshot } from '../../../domain/tip.entity.js';
+
+export interface NewProviderPayment extends ProviderRequestSnapshot {
   readonly tipId: string;
   readonly amountCents: number;
-  readonly description: string;
 }
 
 export interface ProviderPayment {

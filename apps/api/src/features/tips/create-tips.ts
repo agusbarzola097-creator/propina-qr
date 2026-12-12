@@ -57,9 +57,11 @@ export function createTips({
         provider: {
           apiUrl: config.mockPayApiUrl,
           apiKey: config.mockPayApiKey,
-          notificationUrl: config.webhookNotificationUrl,
-          tipWebPublicUrl: config.tipWebPublicUrl,
           timeoutMs: tuning.providerTimeoutMs,
+        },
+        callbacks: {
+          notificationUrl: config.webhookNotificationUrl,
+          returnBaseUrl: config.tipWebPublicUrl,
         },
       }),
     );
