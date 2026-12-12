@@ -7,14 +7,16 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "next typegen && tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev:fake-bff": "node dev/fake-bff.ts"
   },
   "dependencies": {
     "@propina/bff-contract": "*",
     "@propina/design-tokens": "*",
     "next": "^16.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@propina/config": "*",

@@ -7,7 +7,7 @@ Qué muestra cada pantalla de tip-web, backoffice-web y mock-pay, en qué estado
 - **tip-web** es una sola pantalla antes del checkout: quién recibe la propina arriba, el monto como un número grande que se escribe (arranca en $0, nada elegido) con tres sugeridos debajo que lo llenan, mensaje y nombre opcionales, y un botón "Pagar propina · $2.000" fijo al pie de la ventana. Con el checkout de mock-pay son dos pantallas, lo que pide el desafío. La pantalla de resultado tiene un estado por cada `status` y uno para "sigue procesando" a los 90 s.
 - **backoffice-web** tiene cuatro destinos, **Resumen**, **Propinas**, **Personal** y **Locales**: barra inferior en el celular y en la tablet, barra lateral desde 1024 px. Cada persona tiene una ficha (`/personal/{id}`) con su QR y la descarga; editar y desactivar salen de ahí.
 - **mock-pay** se ve como otra empresa (índigo, "MockPay", aviso de entorno de prueba) para que el salto al checkout se entienda como "ahora pago en otro lado".
-- **Lo menos seguro**: el resumen muestra las filas en $0 atenuadas en vez de ocultarlas tras un interruptor (la recomendación del arquitecto); y "Intentar de nuevo" en el resultado necesita el `publicCode`, que el contrato hoy no devuelve (ver Abierto).
+- **Lo menos seguro**: el resumen muestra las filas en $0 atenuadas en vez de ocultarlas tras un interruptor (la recomendación del arquitecto); y "Intentar de nuevo" en el resultado necesita el `publicCode`, que el contrato ya devuelve (ver Resuelto).
 
 ## Dónde vive cada cosa
 
@@ -124,7 +124,6 @@ Columna centrada: `BrandMark`, `StateMessage` a pantalla completa (círculo 64),
 | `pending`, primeros 90 s | R2 | Confirmando tu pago… | Esto suele tardar unos segundos. | Ninguna. `Spinner` 40 en el círculo. Consulta cada 2 s. |
 | `pending` a los 90 s | R3 | Tu pago se está procesando | Puede tardar unos minutos. No hace falta que pagues de nuevo. | `Button primary` "Consultar de nuevo": una consulta (botón `pending` "Consultando…"); si sigue `pending`, debajo aparece "Sigue en proceso. Última consulta: 12:06." `text-sm text-ink-subtle`. Círculo `neutral` con reloj. |
 | `rejected` | R4 | El pago no se completó | No se te cobró nada. Podés intentarlo de nuevo. | `Button primary` "Intentar de nuevo" → `/t/{publicCode}`. Círculo `danger` con cruz. |
-| `rejected` sin código conocido | R5 | El pago no se completó | No se te cobró nada. Para intentarlo de nuevo, escaneá otra vez el QR. | Ninguna (ver Abierto). |
 | `expired` | R6 | El pago venció | Pasó el tiempo para completarlo y no se te cobró nada. | "Intentar de nuevo", igual que R4. Círculo `neutral` con reloj. |
 | 404 `TIP_NOT_FOUND` | R7 | No encontramos este pago | Revisá el link o escaneá de nuevo el QR. | Ninguna. Sin monto. |
 | Primera consulta falla | R8 | No pudimos consultar tu pago | Revisá tu conexión y probá de nuevo. | "Reintentar". Un error en medio del sondeo se ignora y se sigue consultando dentro de los 90 s. |
@@ -223,5 +222,5 @@ Título "MockPay · Panel", los modos activos como pastillas ("Webhook duplicado
 
 ## Resuelto
 
-- `GET /tip/tips/{tipId}` devuelve `staff.publicCode` (`contracts/bff-public.md`), así "Intentar de nuevo" (R4, R6) vuelve a `/t/{publicCode}`. Si la respuesta es 404, se ve R5.
+- `GET /tip/tips/{tipId}` devuelve `staff.publicCode` (`contracts/bff-public.md`), así "Intentar de nuevo" (R4, R6) vuelve a `/t/{publicCode}`. Si la respuesta es 404, se ve R7.
 - Los tokens viven en `packages/design-tokens/theme.css` (`architecture.md`, Monorepo y paquetes compartidos).
