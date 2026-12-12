@@ -25,7 +25,7 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 | `TIP_WEB_PUBLIC_URL` | Base del `return_url` (`/resultado/{tipId}`). | `https://<dominio-de-tip-web>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}}` |
 | `RECONCILE_INTERVAL_SECONDS` | Frecuencia de la conciliación. | `60` | |
 | `RECONCILE_PENDING_AFTER_SECONDS` | Antigüedad desde la que se concilia un `pending`. | `900` | |
-| `SEED_ADMIN_EMAIL` | Email del admin que crea el seed si no hay ninguno. | `<email del admin de prueba>` | |
+| `SEED_ADMIN_EMAIL` | Email del admin que crea el seed si no hay ninguno. Por defecto `admin@example.com`. | `admin@example.com` | |
 | `SEED_ADMIN_PASSWORD` | Secreto. Su contraseña (se guarda solo el hash argon2id). | `<contraseña de prueba>` | |
 
 ## bff
@@ -65,3 +65,7 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 ## Local
 
 En `docker-compose.yml` las URLs apuntan a los nombres de servicio de compose (`http://api:8080`, `http://bff:8080`, `http://mock-pay:8080`), salvo las que abre el navegador: `MOCKPAY_PUBLIC_URL=http://localhost:8082` y `TIP_WEB_PUBLIC_URL=http://localhost:3000`. El bff corre con `NODE_ENV=production` pero sirve por `http://localhost`, así que compose fija `COOKIE_SECURE=false` (la cookie no lleva `Secure` y Safari la acepta) y `TRUST_PROXY_HOPS=0` (nada va delante del puerto 8080 publicado).
+
+**Login del backoffice en local**: el email es `admin@example.com` (el valor por defecto de `SEED_ADMIN_EMAIL`, que compose acepta sobrescribir) y la contraseña es la `SEED_ADMIN_PASSWORD` aleatoria que `npm run env:local` escribió en `.env`. El seed crea el admin solo si `admin_users` está vacía, y el volumen de Postgres persiste: cambiar `.env` después no cambia la contraseña. Para que valga, `docker compose down -v` (borra los datos locales) y volver a levantar.
+
+`MOCKPAY_WEBHOOK_DUPLICATE` y `MOCKPAY_WEBHOOK_DELAY_SECONDS` se pasan a mock-pay con `${VAR:-valor}` en compose (por defecto `false` y `0`); se prenden en el entorno o en `.env`, sin editar el compose. No están en `.env.example` porque `npm run env:local` rellena con bytes aleatorios toda clave vacía de ese archivo.
