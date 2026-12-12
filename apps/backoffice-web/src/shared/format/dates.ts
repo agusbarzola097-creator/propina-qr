@@ -37,10 +37,7 @@ export function dayInBuenosAires(now: Date): string {
   return `${p.year}-${p.month}-${p.day}`;
 }
 
-/** Earliest day the api accepts in a date filter; anything before is a 400. */
-export const MIN_DATE = '1900-01-01';
-
-/** A complete `YYYY-MM-DD` the api accepts: real calendar day, not before `MIN_DATE`. */
+/** A complete `YYYY-MM-DD` the bff accepts: real calendar day, not before `MIN_DATE_ONLY`. */
 export function isAcceptedDate(value: string | undefined): value is string {
-  return value !== undefined && dateOnlySchema.safeParse(value).success && value >= MIN_DATE;
+  return value !== undefined && dateOnlySchema.safeParse(value).success;
 }

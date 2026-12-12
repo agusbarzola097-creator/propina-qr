@@ -27,14 +27,19 @@ describe('GET /admin/tips', () => {
     });
   });
 
-  it.each(['page=0', 'pageSize=101', 'status=paid', 'from=01-12-2026', `restaurantId=nope`])(
-    'answers 400 for ?%s',
-    async (query) => {
-      const before = t.api.requests.length;
-      expect((await get(`/admin/tips?${query}`)).statusCode).toBe(400);
-      expect(t.api.requests).toHaveLength(before);
-    },
-  );
+  it.each([
+    'page=0',
+    'pageSize=101',
+    'status=paid',
+    'from=01-12-2026',
+    'from=1899-12-31',
+    'to=1899-12-31',
+    `restaurantId=nope`,
+  ])('answers 400 for ?%s', async (query) => {
+    const before = t.api.requests.length;
+    expect((await get(`/admin/tips?${query}`)).statusCode).toBe(400);
+    expect(t.api.requests).toHaveLength(before);
+  });
 
   it('relays 422 INVALID_DATE_RANGE', async () => {
     t.api.on('GET /v1/admin/tips', { status: 422, body: apiError('INVALID_DATE_RANGE') });
