@@ -3,7 +3,11 @@ import { z } from 'zod';
 export const uuidSchema = z.uuid();
 export const publicCodeSchema = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{10}$/);
 export const isoDateTimeSchema = z.iso.datetime();
-export const dateOnlySchema = z.iso.date();
+/** Earliest day a date filter accepts; the api rejects anything before it with 400. */
+export const MIN_DATE_ONLY = '1900-01-01';
+export const dateOnlySchema = z.iso
+  .date()
+  .refine((day) => day >= MIN_DATE_ONLY, `Date must be ${MIN_DATE_ONLY} or later`);
 export const currencySchema = z.literal('ARS');
 export const centsSchema = z.number().int();
 

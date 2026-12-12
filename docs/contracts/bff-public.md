@@ -195,7 +195,7 @@ Query: `format=png|svg` (por defecto `png`), `download=true|false` (por defecto 
 
 ### `GET /admin/tips`
 
-Query, todos opcionales: `restaurantId`, `staffId`, `status` (uno de los cuatro), `from`, `to` (sobre `createdAt`), `page`, `pageSize`. Orden: `createdAt` descendente.
+Query, todos opcionales: `restaurantId`, `staffId`, `status` (uno de los cuatro), `from`, `to` (sobre `createdAt`; `YYYY-MM-DD`, no anterior a `1900-01-01`: antes es 400 `VALIDATION_ERROR`), `page`, `pageSize`. Orden: `createdAt` descendente.
 
 200, con la forma de paginación y `items` de este tipo:
 
@@ -219,7 +219,7 @@ Query, todos opcionales: `restaurantId`, `staffId`, `status` (uno de los cuatro)
 
 ### `GET /admin/summary`
 
-Query obligatoria: `from`, `to`. Cuenta solo propinas `approved` cuyo `paidAt` cae en el período.
+Query obligatoria: `from`, `to` (`YYYY-MM-DD`, no anterior a `1900-01-01`: antes es 400 `VALIDATION_ERROR`). Cuenta solo propinas `approved` cuyo `paidAt` cae en el período.
 
 ```json
 {

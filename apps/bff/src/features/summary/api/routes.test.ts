@@ -18,6 +18,15 @@ describe('GET /admin/summary', () => {
     expect(response.json()).toEqual(apiSummary);
   });
 
+  it('answers 400 VALIDATION_ERROR before the api for a date before 1900', async () => {
+    const before = t.api.requests.length;
+    const response = await get('/admin/summary?from=1899-12-31&to=2026-12-31');
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe('VALIDATION_ERROR');
+    expect(response.json().error.details[0].path).toBe('from');
+    expect(t.api.requests).toHaveLength(before);
+  });
+
   it('answers 400 when from or to is missing', async () => {
     const response = await get('/admin/summary?from=2026-12-01');
     expect(response.statusCode).toBe(400);
