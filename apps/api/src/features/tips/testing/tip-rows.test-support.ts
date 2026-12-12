@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Database } from '../../../core/database/database.js';
 import { SEED_RESTAURANTS } from '../../restaurants/domain/seed-restaurants.reference.js';
-import { SEED_STAFF } from '../../staff/data/seed-staff.seed.js';
+import { SEED_STAFF } from '../../staff/domain/seed-staff.reference.js';
 import { tipsTable } from '../data/models/tip.model.js';
 
 export interface TipRowFixture {
