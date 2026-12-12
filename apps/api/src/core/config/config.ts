@@ -3,6 +3,8 @@ import { z } from 'zod';
 const MIN_SECRET_LENGTH = 16;
 const MAX_RECONCILE_INTERVAL_SECONDS = 60 * 60;
 const MAX_RECONCILE_PENDING_AFTER_SECONDS = 24 * 60 * 60;
+export const DEFAULT_RECONCILE_INTERVAL_SECONDS = 60;
+export const DEFAULT_RECONCILE_PENDING_AFTER_SECONDS = 15 * 60;
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
@@ -21,13 +23,13 @@ const envSchema = z.object({
     .int()
     .min(1)
     .max(MAX_RECONCILE_INTERVAL_SECONDS)
-    .default(60),
+    .default(DEFAULT_RECONCILE_INTERVAL_SECONDS),
   RECONCILE_PENDING_AFTER_SECONDS: z.coerce
     .number()
     .int()
     .min(1)
     .max(MAX_RECONCILE_PENDING_AFTER_SECONDS)
-    .default(15 * 60),
+    .default(DEFAULT_RECONCILE_PENDING_AFTER_SECONDS),
   SEED_ADMIN_EMAIL: z.string().min(3).default('admin@example.com'),
   SEED_ADMIN_PASSWORD: z.string().min(1),
 });

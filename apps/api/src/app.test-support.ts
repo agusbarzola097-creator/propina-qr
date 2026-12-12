@@ -5,6 +5,10 @@ import {
   type TestDatabase,
 } from './core/database/pglite-test-database.test-support.js';
 import {
+  DEFAULT_RECONCILE_INTERVAL_SECONDS,
+  DEFAULT_RECONCILE_PENDING_AFTER_SECONDS,
+} from './core/config/config.js';
+import {
   tuningFromConfig,
   type PaymentsConfig,
   type TipsTuning,
@@ -38,8 +42,10 @@ export function buildTestConfig(
     mockPayWebhookSecret: TEST_WEBHOOK_SECRET,
     webhookNotificationUrl: TEST_NOTIFICATION_URL,
     tipWebPublicUrl: TEST_TIP_WEB_URL,
-    reconcileIntervalSeconds: overrides.reconcileIntervalSeconds ?? 60,
-    reconcilePendingAfterSeconds: overrides.reconcilePendingAfterSeconds ?? 15 * 60,
+    reconcileIntervalSeconds:
+      overrides.reconcileIntervalSeconds ?? DEFAULT_RECONCILE_INTERVAL_SECONDS,
+    reconcilePendingAfterSeconds:
+      overrides.reconcilePendingAfterSeconds ?? DEFAULT_RECONCILE_PENDING_AFTER_SECONDS,
   };
 }
 
