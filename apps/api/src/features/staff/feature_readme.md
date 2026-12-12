@@ -6,7 +6,7 @@ ABM de personal (`staff`, de la que esta feature es la única escritora), genera
 
 - `createStaff({ db })`: plugin con `GET/POST /v1/admin/staff`, `GET/PATCH /v1/admin/staff/{id}` y `GET /v1/staff/by-code/{publicCode}` (`docs/contracts/bff-api.md`).
 - `staffTable` (`data/staff.model.ts`): para los joins de solo lectura de `tips` y `reporting`.
-- `seedStaff(db)` y `SEED_STAFF` (`data/seed-staff.seed.ts`): las cuatro personas del seed, con `public_code` fijos.
+- `seedStaff(db)` (`data/seed-staff.seed.ts`) y `SEED_STAFF` (`domain/seed-staff.reference.ts`, datos puros): las cuatro personas del seed, con `public_code` fijos.
 - `PublicCode` (`domain/public-code.value-object.ts`): 10 caracteres de base32 de Crockford; `tips` lo reutiliza si valida códigos.
 
 ## Flujo

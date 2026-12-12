@@ -1,9 +1,5 @@
 {
   "extends": "../packages/config/tsconfig.node.json",
   "compilerOptions": { "lib": ["ES2023", "DOM"] },
-  "include": [
-    "playwright.config.ts",
-    "tests",
-    "../apps/api/src/features/staff/data/seed-staff.seed.ts"
-  ]
+  "include": ["playwright.config.ts", "tests"]
 }

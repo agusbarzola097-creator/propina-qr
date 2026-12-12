@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SEED_RESTAURANTS } from '../../apps/api/src/features/restaurants/domain/seed-restaurants.reference.js';
-import { SEED_STAFF } from '../../apps/api/src/features/staff/data/seed-staff.seed.js';
+import { SEED_STAFF } from '../../apps/api/src/features/staff/domain/seed-staff.reference.js';
 import { copy } from './support/copy.js';
 
 const MESSAGE = 'Excelente atención, gracias';

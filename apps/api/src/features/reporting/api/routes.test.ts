@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { authHeaders, createTestApp, type TestApp } from '../../../app.test-support.js';
 import { SEED_RESTAURANTS } from '../../restaurants/domain/seed-restaurants.reference.js';
-import { SEED_STAFF } from '../../staff/data/seed-staff.seed.js';
+import { SEED_STAFF } from '../../staff/domain/seed-staff.reference.js';
 import { insertTip } from '../testing/tip-fixtures.test-support.js';
 
 const [central, sur] = SEED_RESTAURANTS;
