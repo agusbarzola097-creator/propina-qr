@@ -1,5 +1,6 @@
 // Writes .env with a random value for every secret key in .env.example that has none yet.
-// Values already in .env are kept, so running it twice changes nothing.
+// Values already in .env are kept, and so are keys added by hand (test modes, overrides),
+// so running it twice changes nothing.
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -17,7 +18,9 @@ const parseEntries = (text) =>
 const existing = new Map(existsSync(TARGET) ? parseEntries(readFileSync(TARGET, 'utf8')) : []);
 const generated = [];
 
-const lines = parseEntries(readFileSync(EXAMPLE, 'utf8')).map(([key]) => {
+const exampleEntries = parseEntries(readFileSync(EXAMPLE, 'utf8'));
+const exampleKeys = new Set(exampleEntries.map(([key]) => key));
+const lines = exampleEntries.map(([key]) => {
   let value = existing.get(key) ?? '';
   if (!value && !STAYS_EMPTY.has(key)) {
     value = randomBytes(SECRET_BYTES).toString('base64url');
@@ -26,7 +29,11 @@ const lines = parseEntries(readFileSync(EXAMPLE, 'utf8')).map(([key]) => {
   return `${key}=${value}`;
 });
 
-writeFileSync(TARGET, `${lines.join('\n')}\n`, { mode: 0o600 });
+const extraLines = [...existing]
+  .filter(([key]) => !exampleKeys.has(key))
+  .map(([key, value]) => `${key}=${value}`);
+
+writeFileSync(TARGET, `${[...lines, ...extraLines].join('\n')}\n`, { mode: 0o600 });
 process.stdout.write(
   generated.length
     ? `.env: generated ${generated.join(', ')}\n`
