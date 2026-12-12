@@ -40,6 +40,16 @@ describe('safeReturnPath', () => {
     expect(safeReturnPath('/a%E0%A4%A')).toBe('/a%E0%A4%A');
   });
 
+  it.each([
+    '/.//evil.com',
+    '/..//evil.com',
+    '/a/../..//evil.com',
+    '/%2E//evil.com',
+    '/.%2F%2Fevil.com',
+  ])('drops %s, whose dot segments resolve to another site', (value) => {
+    expect(safeReturnPath(value)).toBeUndefined();
+  });
+
   it('drops a missing value', () => {
     expect(safeReturnPath(null)).toBeUndefined();
     expect(safeReturnPath(undefined)).toBeUndefined();

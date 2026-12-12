@@ -31,10 +31,12 @@ function decodedOrSelf(value: string): string {
   }
 }
 
+// Dot segments can resolve "/.//host" to "//host", which a browser reads as another site.
 function isLocalPath(value: string): boolean {
   if (!value.startsWith('/') || value.startsWith('//') || hasUnsafeChar(value)) return false;
   try {
-    return new URL(value, PARSE_BASE).origin === PARSE_BASE;
+    const url = new URL(value, PARSE_BASE);
+    return url.origin === PARSE_BASE && !url.pathname.startsWith('//');
   } catch {
     return false;
   }
