@@ -9,23 +9,23 @@ Es la resolución del desafío técnico de [`docs/challenge.md`](docs/challenge.
 | Entregable del desafío | Dónde está |
 | --- | --- |
 | Link al repo | Este repositorio. |
-| URL de tip-web | _Pendiente del despliegue ([#9](https://github.com/agusbarzola097-creator/propina-qr/issues/9))_: `https://<tip-web>.up.railway.app` |
-| URL de backoffice-web | _Pendiente de #9_: `https://<backoffice-web>.up.railway.app` |
-| URL de mock-pay | _Pendiente de #9_: `https://<mock-pay>.up.railway.app` (panel en `/panel`) |
-| QR de ejemplo | La URL que codifica es `<URL de tip-web>/t/<código>` con un código fijo del seed (abajo). La imagen se agrega después del despliegue; en local, el backoffice descarga el QR de cada persona. |
+| URL de tip-web | <https://tip-web-production-5fe8e22a.up.railway.app> (la pantalla de propina se abre con `/t/<código>`, ver abajo) |
+| URL de backoffice-web | <https://backoffice-web-production-27d5dde2.up.railway.app> |
+| URL de mock-pay | <https://mock-pay-production.up.railway.app> (panel en <https://mock-pay-production.up.railway.app/panel>) |
+| QR de ejemplo | [Imagen](docs/assets/qr-ana-perez.png): abre <https://tip-web-production-5fe8e22a.up.railway.app/t/7KQ2M9XH4P>, la propina para Ana Pérez (Bar Central). El backoffice descarga el QR de cada persona. |
 | Credenciales de prueba | Ver [Credenciales](#credenciales). |
 | README | Este archivo. |
-| Video (3 a 5 min) | _Pendiente_: se graba después del despliegue ([#9](https://github.com/agusbarzola097-creator/propina-qr/issues/9)), porque muestra el sistema andando en Railway. Link al video. |
+| Video (3 a 5 min) | _Pendiente de grabar_, con el sistema andando en Railway. Link al video. |
 | Contrato de la API | [`docs/contracts/`](docs/contracts/) (Markdown). |
 
 **Códigos fijos del seed** (el seed los crea siempre iguales, así los QR de ejemplo valen entre despliegues):
 
-| Persona | Local | Código | URL local |
-| --- | --- | --- | --- |
-| Ana Pérez | Bar Central | `7KQ2M9XH4P` | <http://localhost:3000/t/7KQ2M9XH4P> |
-| Bruno Gómez | Bar Central | `MZ3H8V1D6R` | <http://localhost:3000/t/MZ3H8V1D6R> |
-| Carla Díaz | Parrilla del Sur | `P5W9E2KT7A` | <http://localhost:3000/t/P5W9E2KT7A> |
-| Diego Romero | Parrilla del Sur | `G8C4X6NB0F` | <http://localhost:3000/t/G8C4X6NB0F> |
+| Persona | Local | Código | URL desplegada | URL local |
+| --- | --- | --- | --- | --- |
+| Ana Pérez | Bar Central | `7KQ2M9XH4P` | <https://tip-web-production-5fe8e22a.up.railway.app/t/7KQ2M9XH4P> | <http://localhost:3000/t/7KQ2M9XH4P> |
+| Bruno Gómez | Bar Central | `MZ3H8V1D6R` | <https://tip-web-production-5fe8e22a.up.railway.app/t/MZ3H8V1D6R> | <http://localhost:3000/t/MZ3H8V1D6R> |
+| Carla Díaz | Parrilla del Sur | `P5W9E2KT7A` | <https://tip-web-production-5fe8e22a.up.railway.app/t/P5W9E2KT7A> | <http://localhost:3000/t/P5W9E2KT7A> |
+| Diego Romero | Parrilla del Sur | `G8C4X6NB0F` | <https://tip-web-production-5fe8e22a.up.railway.app/t/G8C4X6NB0F> | <http://localhost:3000/t/G8C4X6NB0F> |
 
 La raíz `/` de tip-web todavía no muestra nada ([#29](https://github.com/agusbarzola097-creator/propina-qr/issues/29)): la pantalla de propina se abre siempre con `/t/<código>`.
 
@@ -51,8 +51,10 @@ flowchart LR
     bff["bff"]
     api["api (sin dominio público)"]
     mp["mock-pay"]
-    pg[("Postgres")]
-    pgm[("Postgres-MockPay")]
+  end
+  subgraph neon["Neon (Postgres administrado)"]
+    pg[("Base propina")]
+    pgm[("Base mockpay")]
   end
   nav -->|"HTTPS"| tw
   nav -->|"HTTPS"| bo
@@ -60,9 +62,9 @@ flowchart LR
   tw -->|"/api/* por red privada"| bff
   bo -->|"/api/* por red privada, con cookie"| bff
   bff -->|"red privada + X-Internal-Token"| api
-  api --> pg
+  api -->|"TLS"| pg
   api -->|"HTTPS /v1/payments, Bearer API key"| mp
-  mp --> pgm
+  mp -->|"TLS"| pgm
   mp -->|"HTTPS POST /webhooks/mock-pay (firmado)"| bff
 ```
 
@@ -88,6 +90,7 @@ Cada una, con sus alternativas descartadas, está en [`docs/adr/`](docs/adr/).
 | [0004](docs/adr/0004-almacenamiento-de-mock-pay.md) | mock-pay con su propio Postgres. | Otro esquema en la base de la api; SQLite; memoria. |
 | [0005](docs/adr/0005-sesion-del-backoffice.md) | Cookie firmada sin estado y proxy `/api/*` en cada frontend (cookie de primera parte). | Sesiones guardadas; JWT en `localStorage`; cookie de terceros. |
 | [0006](docs/adr/0006-tests-con-pglite.md) | Tests de repositorios y rutas sobre PGlite, sin Docker. | Testcontainers; servicio Postgres solo en CI. |
+| [0007](docs/adr/0007-bases-en-neon-y-railway-sin-config-as-code.md) | Bases en Neon y configuración de Railway cargada a mano. | Pagar el plan Hobby de Railway y usar sus Postgres; Infrastructure as Code. |
 
 ## Cómo correr en local
 
@@ -231,7 +234,7 @@ Qué prueba cada requisito, con tests representativos:
 
 ## Despliegue
 
-Los cinco servicios y las dos bases salen del mismo repo en Railway; cada servicio se construye con su `apps/<servicio>/railway.json`. La guía paso a paso está en [`docs/deploy-railway.md`](docs/deploy-railway.md), y la topología y el porqué en [`docs/architecture.md`](docs/architecture.md#railway).
+Los cinco servicios salen del mismo repo en Railway, cada uno con su Dockerfile; las dos bases están en Neon, porque el plan gratis de Railway no admite más recursos (ADR 0007). La guía paso a paso está en [`docs/deploy-railway.md`](docs/deploy-railway.md), y la topología y el porqué en [`docs/architecture.md`](docs/architecture.md#railway).
 
 ## Contratos
 
@@ -252,13 +255,14 @@ Markdown, en [`docs/contracts/`](docs/contracts/). Cambiar uno es un cambio con 
 - **Rate limit en memoria**: vale con una réplica, que es lo que se fija en Railway; con más, cada una contaría por separado.
 - **Foto del personal**: solo por URL (`avatarUrl`); no hay subida de archivos.
 - **Pendiente del primer deploy**: comprobar que `TRUST_PROXY_HOPS=1` da la IP real del cliente en los tres caminos (proxy del frontend, Server Component y llamada directa al bff); el chequeo está descrito en [`docs/architecture.md`](docs/architecture.md#llamadas-desde-el-navegador-y-sesión).
-- **Issues abiertos**: [#20](https://github.com/agusbarzola097-creator/propina-qr/issues/20) reintento de pago con datos que cambiaron, [#21](https://github.com/agusbarzola097-creator/propina-qr/issues/21) concurrencia de la conciliación sobre Postgres real, [#22](https://github.com/agusbarzola097-creator/propina-qr/issues/22) log del motivo de una llamada HTTP fallida, [#23](https://github.com/agusbarzola097-creator/propina-qr/issues/23) fecha mínima en los filtros, [#29](https://github.com/agusbarzola097-creator/propina-qr/issues/29) raíz de tip-web.
+- **Aislamiento de las bases en Neon**: las dos tienen el mismo dueño, así que la credencial de mock-pay también abre la base de la api; se arregla con un rol propio para mock-pay (ADR 0007).
+- **Issues abiertos**: [#21](https://github.com/agusbarzola097-creator/propina-qr/issues/21) concurrencia de la conciliación sobre Postgres real, [#29](https://github.com/agusbarzola097-creator/propina-qr/issues/29) raíz de tip-web, [#36](https://github.com/agusbarzola097-creator/propina-qr/issues/36) test de creación de propina que dio 502 una vez bajo carga.
 
 ## Estructura del repo
 
 ```
 apps/
-  tip-web/  backoffice-web/  bff/  api/  mock-pay/   un Dockerfile y un railway.json cada uno
+  tip-web/  backoffice-web/  bff/  api/  mock-pay/   un Dockerfile cada uno
 packages/
   config/          tsconfig, ESLint y Prettier compartidos
   bff-contract/    esquemas Zod del contrato público y el proxy forward()

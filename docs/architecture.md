@@ -9,8 +9,8 @@ Cómo está armado Propina QR. El alcance está en `plan.md`; el porqué de cada
 | tip-web | Next.js. Página del QR (`/t/{codigo}`) y pantalla de resultado (`/resultado/{tipId}`). | Ninguno | Sí |
 | backoffice-web | Next.js. Panel de administración. | Ninguno | Sí |
 | bff | Fastify. Única puerta de los dos frontends: adapta respuestas, emite y verifica la sesión del backoffice, dibuja el QR y reenvía el webhook. Sin lógica de negocio ni base. | Ninguno: la sesión vive en la cookie | Sí |
-| api | Fastify. Reglas de negocio: locales, personal, propinas, estados de pago, conciliación. Crea pagos en mock-pay y procesa sus webhooks. | Postgres `Postgres` | **No** |
-| mock-pay | Fastify. Proveedor de pagos simulado, tratado como un tercero: API con API key, checkout, webhooks, panel. | Postgres `Postgres-MockPay` (ADR 0004) | Sí |
+| api | Fastify. Reglas de negocio: locales, personal, propinas, estados de pago, conciliación. Crea pagos en mock-pay y procesa sus webhooks. | Base `propina` en Neon (ADR 0007) | **No** |
+| mock-pay | Fastify. Proveedor de pagos simulado, tratado como un tercero: API con API key, checkout, webhooks, panel. | Base propia `mockpay` en Neon (ADR 0004, ADR 0007) | Sí |
 
 ### Features por servicio
 
@@ -46,8 +46,10 @@ flowchart LR
     bff["bff"]
     api["api (sin dominio público)"]
     mp["mock-pay"]
-    pg[("Postgres")]
-    pgm[("Postgres-MockPay")]
+  end
+  subgraph neon["Neon (Postgres administrado)"]
+    pg[("Base propina")]
+    pgm[("Base mockpay")]
   end
   nav -->|"HTTPS"| tw
   nav -->|"HTTPS"| bo
@@ -55,9 +57,9 @@ flowchart LR
   tw -->|"/api/* por red privada"| bff
   bo -->|"/api/* por red privada, con cookie"| bff
   bff -->|"http://api.railway.internal:8080 + X-Internal-Token"| api
-  api --> pg
+  api -->|"TLS"| pg
   api -->|"HTTPS /v1/payments, Bearer API key"| mp
-  mp --> pgm
+  mp -->|"TLS"| pgm
   mp -->|"HTTPS POST /webhooks/mock-pay (firmado)"| bff
 ```
 
@@ -174,7 +176,7 @@ Lo dibuja el **bff**, en `GET /admin/staff/{id}/qr`: pide el personal a la api, 
 ```
 apps/
   tip-web/  backoffice-web/  bff/  api/  mock-pay/
-    Dockerfile  railway.json  package.json  src/
+    Dockerfile  package.json  src/
 packages/
   config/          tsconfig base, configuración de ESLint (flat) y Prettier
   bff-contract/    esquemas Zod y tipos de contracts/bff-public.md, y forward() del proxy
@@ -195,7 +197,7 @@ docs/
 - **Todo**: `npm run env:local` (genera `.env` en la raíz con secretos aleatorios; `.env.example` lista las claves vacías) y `docker compose up --build`. Levanta un Postgres con dos bases (`propina` y `mockpay`, cada una con su usuario, creadas por `docker/postgres-init.sql`) y los cinco servicios, cada uno con su `Dockerfile` y contexto en la raíz. La configuración no secreta (URLs, puertos) está en `docker-compose.yml`; los secretos vienen de `.env`.
 - **Recarga por servicio**: `npm run dev` levanta los cinco servicios en paralelo, pero ningún servicio lee `.env` y los backends exigen sus variables, así que solo arranca con las variables exportadas a mano y un Postgres propio. Para trabajar solo en tip-web sin backend, usá el bff falso, que escucha en el puerto 4010 (`FAKE_BFF_PORT`) y simula las rutas `/tip/*` (`apps/tip-web/dev/fake-bff.ts`). No uses `npm run dev` de la raíz: usa `concurrently -k`, así que se cae todo apenas un servicio falla por su configuración. Después de `npm ci` y `npm run build:contract` (esos comandos no compilan `@propina/bff-contract` solos), en una terminal `npm run dev:fake-bff -w @propina/tip-web` y, en otra, tip-web solo con `BFF_INTERNAL_URL=http://localhost:4010` (bash: `BFF_INTERNAL_URL=http://localhost:4010 npm run dev -w @propina/tip-web`; PowerShell: `$env:BFF_INTERNAL_URL='http://localhost:4010'; npm run dev -w @propina/tip-web`). El camino soportado es el de compose.
 - Puertos en el host: tip-web 3000, backoffice-web 3001, bff 8080, api 8081, mock-pay 8082, Postgres 5432. Dentro de la red de compose cada servicio escucha en su `PORT`.
-- Que mock-pay tenga su propia base en el mismo contenedor es solo local; en Railway es otro servicio (ADR 0004).
+- Que mock-pay tenga su propia base en el mismo contenedor es solo local; desplegado, es otra base en Neon (ADR 0004, ADR 0007).
 - Las migraciones corren al arrancar cada servicio con base (ver abajo), así que levantar el stack ya deja el esquema al día. El seed del admin, dos locales y cuatro personas corre al arrancar la api si no hay ningún admin.
 - Los tests de repositorios y de rutas de la api corren sobre PGlite (Postgres en WASM, sin Docker) con las mismas migraciones; ver `docs/adr/0006-tests-con-pglite.md`.
 
@@ -203,19 +205,21 @@ docs/
 
 Un proyecto, un entorno `production`, deploy automático al mergear a `main`. Paso a paso para montarlo: [`deploy-railway.md`](deploy-railway.md).
 
-| Servicio | Config file | Watch paths | Dominio público | Healthcheck |
+| Servicio | Dockerfile (`RAILWAY_DOCKERFILE_PATH`) | Watch paths | Dominio público | Healthcheck |
 | --- | --- | --- | --- | --- |
-| tip-web | `/apps/tip-web/railway.json` | `/apps/tip-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
-| backoffice-web | `/apps/backoffice-web/railway.json` | `/apps/backoffice-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
-| bff | `/apps/bff/railway.json` | `/apps/bff/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
-| api | `/apps/api/railway.json` | `/apps/api/**`, `/packages/config/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | **No** | `/health` |
-| mock-pay | `/apps/mock-pay/railway.json` | `/apps/mock-pay/**`, `/packages/config/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
-| Postgres | plugin | — | No (sin TCP proxy) | — |
-| Postgres-MockPay | plugin | — | No (sin TCP proxy) | — |
+| tip-web | `apps/tip-web/Dockerfile` | `/apps/tip-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
+| backoffice-web | `apps/backoffice-web/Dockerfile` | `/apps/backoffice-web/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/packages/design-tokens/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
+| bff | `apps/bff/Dockerfile` | `/apps/bff/**`, `/packages/config/**`, `/packages/bff-contract/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
+| api | `apps/api/Dockerfile` | `/apps/api/**`, `/packages/config/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | **No** | `/health` |
+| mock-pay | `apps/mock-pay/Dockerfile` | `/apps/mock-pay/**`, `/packages/config/**`, `/package.json`, `/package-lock.json`, `/.dockerignore` | Sí | `/health` |
+| Base `propina` (api) | Neon, `eu-central-1` | — | Fuera de Railway, por TLS | — |
+| Base `mockpay` (mock-pay) | Neon, `eu-central-1` | — | Fuera de Railway, por TLS | — |
 
-- **Root directory**: la raíz del repo en los cinco servicios. Con npm workspaces el build necesita el `package-lock.json` raíz y `packages/`, que un root directory `apps/<servicio>` dejaría afuera. Lo que aísla cada servicio es su `railway.json` (builder Dockerfile, `dockerfilePath`, `watchPatterns`, `healthcheckPath`, `numReplicas: 1`) y sus watch paths. Un cambio en el `package.json` o el lockfile de la raíz, o en `.dockerignore`, redespliega todo, y está bien.
+Las bases están en Neon y no en Railway porque el plan gratis de Railway admite cinco recursos; la configuración de cada servicio se carga a mano porque Railway ya no lee `railway.json` en servicios nuevos (ADR 0007).
+
+- **Root directory**: la raíz del repo en los cinco servicios. Con npm workspaces el build necesita el `package-lock.json` raíz y `packages/`, que un root directory `apps/<servicio>` dejaría afuera. Lo que aísla cada servicio es su Dockerfile (elegido con `RAILWAY_DOCKERFILE_PATH`) y sus watch paths, cargados a mano en Settings; los comandos de build y de arranque de Railway quedan vacíos para que mande el Dockerfile. Un cambio en el `package.json` o el lockfile de la raíz, o en `.dockerignore`, redespliega todo, y está bien.
 - **Red privada**: todos los Fastify escuchan en `::` (IPv4 e IPv6) y en `PORT=8080`. El bff llama a la api por `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`; los frontends al bff por `http://${{bff.RAILWAY_PRIVATE_DOMAIN}}:${{bff.PORT}}`. La red privada no existe durante el build, así que nada la usa al compilar.
-- **Variables de referencia**: las bases con `${{Postgres.DATABASE_URL}}` y `${{Postgres-MockPay.DATABASE_URL}}`; las URLs públicas con `${{<servicio>.RAILWAY_PUBLIC_DOMAIN}}`; el token interno como variable compartida del proyecto (`${{shared.INTERNAL_API_TOKEN}}`). Tabla completa: `configuration.md`.
+- **Variables de referencia**: las URLs públicas con `${{<servicio>.RAILWAY_PUBLIC_DOMAIN}}`; los secretos de mock-pay que usa la api con `${{mock-pay.MOCKPAY_API_KEY}}` y `${{mock-pay.MOCKPAY_WEBHOOK_SECRET}}`. Las `DATABASE_URL` son las cadenas de conexión directas de Neon (sin pooler), pegadas a mano. Tabla completa: `configuration.md`.
 - **La api llama a mock-pay por su dominio público** (HTTPS), como llamaría a un proveedor real. Es más lento que la red privada, pero mantiene la premisa de tercero.
 - **Migraciones**: cada servicio con base corre el migrador de Drizzle antes de `listen`. Si una migración falla, el proceso termina, el healthcheck nunca pasa y Railway deja activo el deploy anterior. Es el mismo mecanismo en compose y en Railway; con una réplica no hay carrera entre migradores.
 - **Réplicas**: 1 por servicio. El rate limit del bff está en memoria y las tareas periódicas corren en proceso; escalar el bff pide un store compartido para el rate limit.
