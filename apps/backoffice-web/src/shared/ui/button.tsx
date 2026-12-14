@@ -105,13 +105,17 @@ export function Button({
     onClick?.(event);
   }
 
+  // A Server Component (the pagination) renders this without a handler; passing one
+  // anyway makes the server render fail, since a function can't cross to the client.
+  const needsHandler = Boolean(onClick) || pending;
+
   return (
     <button
       type="button"
       {...rest}
       disabled={inactive}
       aria-busy={pending || undefined}
-      onClick={handleClick}
+      onClick={needsHandler ? handleClick : undefined}
       className={classes}
     >
       {content}
