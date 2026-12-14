@@ -1,6 +1,6 @@
 # 0004. Almacenamiento de mock-pay
 
-Estado: aceptada.
+Estado: aceptada. En Railway, la base pasó a Neon (ADR 0007): sigue siendo una base propia de mock-pay, `mockpay`, pero hoy con el mismo dueño que la de la api.
 
 ## Contexto
 

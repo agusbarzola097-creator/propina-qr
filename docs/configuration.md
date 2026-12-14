@@ -4,6 +4,8 @@ Variables de entorno por servicio. Cada servicio las lee en `core/config` (en lo
 
 La columna Railway indica qué poner allí cuando es una variable de referencia; vacía significa un valor cargado a mano. "Secreto" marca lo que nunca se loguea ni se commitea.
 
+Además, cada servicio lleva en Railway `RAILWAY_DOCKERFILE_PATH=apps/<servicio>/Dockerfile`, que elige su Dockerfile, y la api y mock-pay `RAILWAY_HEALTHCHECK_TIMEOUT_SEC=300`. Las lee Railway, no el código ([`deploy-railway.md`](deploy-railway.md)).
+
 ## Todos los servicios
 
 | Variable | Para qué | Ejemplo | Railway |
@@ -16,8 +18,8 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 
 | Variable | Para qué | Ejemplo | Railway |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | Base de la api. | `postgres://<usuario>:<clave>@<host>:5432/<base>` | `${{Postgres.DATABASE_URL}}` |
-| `INTERNAL_API_TOKEN` | Secreto. Token que el bff manda en `X-Internal-Token`. | `<32+ bytes aleatorios, base64url>` | `${{shared.INTERNAL_API_TOKEN}}` |
+| `DATABASE_URL` | Secreto. Base de la api. | `postgres://<usuario>:<clave>@<host>:5432/<base>` | Cadena directa de Neon de la base `propina`, pegada a mano (ADR 0007) |
+| `INTERNAL_API_TOKEN` | Secreto. Token que el bff manda en `X-Internal-Token`. | `<32+ bytes aleatorios, base64url>` | El mismo valor en api y bff, o `${{shared.INTERNAL_API_TOKEN}}` si se crea como variable compartida |
 | `MOCKPAY_API_URL` | Base de la API de mock-pay. | `https://<dominio-de-mock-pay>` | `https://${{mock-pay.RAILWAY_PUBLIC_DOMAIN}}` |
 | `MOCKPAY_API_KEY` | Secreto. `Authorization: Bearer` hacia mock-pay. | `<api key de mock-pay>` | `${{mock-pay.MOCKPAY_API_KEY}}` |
 | `MOCKPAY_WEBHOOK_SECRET` | Secreto. Verificación HMAC del webhook. | `<secreto de webhook de mock-pay>` | `${{mock-pay.MOCKPAY_WEBHOOK_SECRET}}` |
@@ -33,7 +35,7 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 | Variable | Para qué | Ejemplo | Railway |
 | --- | --- | --- | --- |
 | `API_INTERNAL_URL` | Base de la api por la red privada. | `http://<host-privado-de-api>:8080` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}` |
-| `INTERNAL_API_TOKEN` | Secreto. Se manda en `X-Internal-Token`. | `<32+ bytes aleatorios, base64url>` | `${{shared.INTERNAL_API_TOKEN}}` |
+| `INTERNAL_API_TOKEN` | Secreto. Se manda en `X-Internal-Token`. | `<32+ bytes aleatorios, base64url>` | El mismo valor en api y bff, o `${{shared.INTERNAL_API_TOKEN}}` si se crea como variable compartida |
 | `SESSION_SECRET` | Secreto. Firma de la cookie de sesión. Admite dos valores separados por coma para rotar (firma con el primero). Cambiarlo cierra todas las sesiones. | `<32+ bytes aleatorios, base64url>` | |
 | `SESSION_TTL_SECONDS` | Vida de la sesión, entero de 1 a 86400. Una cookie firmada que dure más que esto se rechaza. | `28800` | |
 | `CORS_ORIGINS` | Orígenes permitidos, separados por coma. Cada uno es `esquema://host[:puerto]`, sin ruta ni barra final. | `https://<dominio-de-tip-web>,https://<dominio-de-backoffice>` | `https://${{tip-web.RAILWAY_PUBLIC_DOMAIN}},https://${{backoffice-web.RAILWAY_PUBLIC_DOMAIN}}` |
@@ -53,7 +55,7 @@ La columna Railway indica qué poner allí cuando es una variable de referencia;
 
 | Variable | Para qué | Ejemplo | Railway |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | Base propia de mock-pay. | `postgres://<usuario>:<clave>@<host>:5432/<base>` | `${{Postgres-MockPay.DATABASE_URL}}` |
+| `DATABASE_URL` | Secreto. Base propia de mock-pay. | `postgres://<usuario>:<clave>@<host>:5432/<base>` | Cadena directa de Neon de la base `mockpay`, pegada a mano (ADR 0007) |
 | `MOCKPAY_API_KEY` | Secreto. API key que acepta `POST/GET /v1/payments`. | `<32+ bytes aleatorios, base64url>` | |
 | `MOCKPAY_WEBHOOK_SECRET` | Secreto. Clave del HMAC de los webhooks. | `<32+ bytes aleatorios, base64url>` | |
 | `MOCKPAY_PUBLIC_URL` | Base del `checkout_url`. | `https://<dominio-de-mock-pay>` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
